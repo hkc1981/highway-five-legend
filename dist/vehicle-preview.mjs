@@ -4,7 +4,7 @@ export function paintVehiclePreview(canvas,car,angle=0){
  const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
  c.clearRect(0,0,w,h);
  const bg=c.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#172832');bg.addColorStop(1,'#354b54');c.fillStyle=bg;c.fillRect(0,0,w,h);
- const s=Math.min(w/(car.length*1.10),h/(car.height*1.55+car.width*.7)),t=(angle===0?0.73:Math.PI+0.73),co=Math.cos(t),si=Math.sin(t),cy=.92,sy=.40;
+ const s=Math.min(w/(car.length*1.10),h/(car.height*1.34+car.width*.57)),t=(angle===0?.66:angle===2?Math.PI*.50:Math.PI+.66),co=Math.cos(t),si=Math.sin(t),cy=.955,sy=.30;
  const project=(x,y,z)=>{const xx=-x*co+z*si,zz=x*si+z*co;
   return [w/2+xx*s,h*.73+zz*sy*s-y*cy*s];};
  project.depth=(x,z)=>-(x*si+z*co);

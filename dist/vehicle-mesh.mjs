@@ -1,6 +1,7 @@
 import {roadCenter} from './engine.mjs';
 import {designFor,vehicleMeshKey} from './model-designs.mjs';
 import {modelFascia} from './model-fascia.mjs';
+import {precisionVehicleMesh} from './precision-vehicle.mjs';
 // Original, cached, multi-LOD detailed 3D vehicle meshes. All dimensions and geometry are game approximations.
 const P=Math.PI,cache=new Map(),clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const PROFILES={
@@ -28,7 +29,7 @@ function builder(){
  };
  return {faces,add,box,ringMesh};
 }
-function wheel(b,x,z,R,w,side,detail,trim){
+function wheel(b,x,z,R,w,side,detail,trim,spokeCount){
  const n=detail?32:10,cy=R+.025;
  const rings=[],positions=[[-.68,.87],[-.5,1],[.48,1],[.66,.88]];
  for(const [offset,k] of positions){const a=[];for(let j=0;j<n;j++){const t=j*2*P/n;a.push([x+side*offset*w,cy+Math.cos(t)*R*k,z+Math.sin(t)*R*k]);}rings.push(a);}
@@ -37,8 +38,8 @@ function wheel(b,x,z,R,w,side,detail,trim){
  const outer=x+side*w*.68,disc=(radius,offset,mat)=>{const vs=[];for(let j=0;j<n;j++){const t=j*2*P/n;vs.push([outer+side*offset,cy+Math.cos(t)*R*radius,z+Math.sin(t)*R*radius]);}b.add(vs,mat,true);};
  disc(.88,.002,'rubber');disc(.63,.005,'rimDark');disc(.57,.008,'brakeDisc');
  if(detail){
-  const spokes=[5,6,7,10,5,6][trim%6];for(let j=0;j<spokes;j++){const t=j*2*P/spokes,pt=(rad,a)=>[outer+side*.015,cy+Math.cos(a)*R*rad,z+Math.sin(a)*R*rad];b.add([pt(.15,t-.22),pt(.58,t-.075),pt(.59,t+.075),pt(.15,t+.22)],trim===4?'rimDark':'rim',true);}
-  disc(.17,.024,'rim');disc(.09,.026,'rimDark');for(let j=0;j<5;j++){const t=j*2*P/5;const pt=(a,rad)=>[outer+side*.028,cy+Math.cos(a)*R*rad,z+Math.sin(a)*R*rad];b.add([pt(t-.14,.12),pt(t,.16),pt(t+.14,.12)],'chrome',true);}
+  const spokes=spokeCount||[5,6,7,10,5,6][trim%6];for(let j=0;j<spokes;j++){const t=j*2*P/spokes,pt=(rad,a)=>[outer+side*.015,cy+Math.cos(a)*R*rad,z+Math.sin(a)*R*rad];b.add([pt(.15,t-.22),pt(.58,t-.075),pt(.59,t+.075),pt(.15,t+.22)],trim===4?'rimDark':'rim',true);}
+  if(spokeCount){for(let i=0;i<n;i++){const a=i*2*P/n,c=(i+1)*2*P/n,pt=(r,t)=>[outer+side*.018,cy+Math.cos(t)*R*r,z+Math.sin(t)*R*r];b.add([pt(.65,a),pt(.65,c),pt(.59,c),pt(.59,a)],'rim',true);}}disc(.17,.024,'rim');disc(.09,.026,'rimDark');for(let j=0;j<5;j++){const t=j*2*P/5;const pt=(a,rad)=>[outer+side*.028,cy+Math.cos(a)*R*rad,z+Math.sin(a)*R*rad];b.add([pt(t-.14,.12),pt(t,.16),pt(t+.14,.12)],'chrome',true);}
  }else disc(.45,.01,'rim');
 }
 // Smooth subdivision of the paint/body shell without copying any branded model.
@@ -353,7 +354,7 @@ export function drawTankMesh(renderer,v,project,cs,front,night){
 }
 export function getVehicleMesh(v,detail){
  const key=vehicleMeshKey(v,detail);
- if(!cache.has(key)){const m=v.kind==='bus'||v.kind==='truck'||v.truck?commercialMesh(v,detail):carMesh(v,detail);
+ if(!cache.has(key)){const model=designFor(v),m=model&&v.kind==='car'?precisionVehicleMesh(v,model,detail,builder(),wheel):v.kind==='bus'||v.kind==='truck'||v.truck?commercialMesh(v,detail):carMesh(v,detail);
   if(v.emergency){const b=builder(),B=v.width/2,H=v.height,L=v.length/2,police=v.emergency==='police',stripe=police?'rescueBlue':v.emergency==='ambulance'?'rescueRed':'rescueWhite';b.box(-B*.59,B*.59,H-.02,H+.055,-.21,.16,'lampHousing');b.box(-B*.61,-.035,H+.055,H+.16,-.2,.15,'rescueRed');b.box(.035,B*.61,H+.055,H+.16,-.2,.15,police?'rescueBlue':'rescueRed');for(const sign of [-1,1]){const x=sign*B;b.box(x-.015,x+.015,H*.41,H*.48,-L*.56,L*.58,stripe);const z=sign*L;b.box(-B*.66,B*.66,H*.39,H*.46,z-.022,z+.022,stripe);}m.faces.push(...b.faces);}
   cache.set(key,m);if(cache.size>250)cache.delete(cache.keys().next().value);}
  return cache.get(key);
@@ -392,19 +393,20 @@ function surface(mat,n,v,night,inside=false,power=1){
 }
 const area=pts=>pts.reduce((sum,p,i)=>{const q=pts[(i+1)%pts.length];return sum+p[0]*q[1]-q[0]*p[1]},0);
 export function drawMesh(renderer,v,project,cs,front,night){
- const c=renderer.ctx,direction=front?-1:1,D=Math.abs(v.s-cs),detail=D<(renderer.profile?.detail||48)||v.id===-1,mesh=getVehicleMesh(v,detail),projected=[],vertexCache=new Map(),P=(x,y,z)=>{const a=transformVehicle(v,x,y,z);return project(v.x+a[0],a[1],v.s+a[2]);};
+ const c=renderer.ctx,direction=front?-1:1,D=Math.abs(v.s-cs),detail=D<(renderer.profile?.detail||48)*((designFor(v)?.body&&!renderer.previewVehicle) ? .58 : 1)||v.id===-1,mesh=getVehicleMesh(v,detail),projected=[],vertexCache=new Map(),P=(x,y,z)=>{const a=transformVehicle(v,x,y,z);return project(v.x+a[0],a[1],v.s+a[2]);};
  for(const face of mesh.faces){
+  if(face.fascia&&face.fascia!==(front?'front':'rear'))continue;
   let points=face.v.map(p=>{if(!vertexCache.has(p))vertexCache.set(p,P(...p));return vertexCache.get(p);});if(points.some(p=>!p)&&project.clipWorld){const q=project.clipWorld(face.v.map(p=>{const [x,y,z]=transformVehicle(v,...p);return [roadCenter(v.s+z)+v.x+x,y,v.s+z];}));if(q)points=q.points;}if(points.some(p=>!p))continue;
   const a=area(points);if(Math.abs(a)<.22||!face.two&&a<0)continue;
   const depth=face.v.reduce((sum,p)=>{const q=transformVehicle(v,...p);return sum+(project.depth?project.depth(v.x+q[0],v.s+q[2]):(v.s+q[2]-cs)*direction);},0)/face.v.length;
   projected.push({points,depth,face});
  }
- projected.sort((a,b)=>b.depth-a.depth);
+ projected.sort((a,b)=>{const af=!!a.face.fascia,bf=!!b.face.fascia;if(af!==bf)return af?1:-1;if(af&&bf)return a.face.fasciaLayer-b.face.fasciaLayer||b.depth-a.depth;return b.depth-a.depth;});
  const screenTop=P(0,v.height+.05,0),screenBottom=P(0,0,0),y0=screenTop?.[1]??0,y1=screenBottom?.[1]??y0+1,gradients=new Map();
  const fill=(points,color)=>{
   c.beginPath();c.moveTo(...points[0]);for(let i=1;i<points.length;i++)c.lineTo(...points[i]);c.closePath();
   // Sub-pixel overlap hides raster cracks between contiguous mesh facets.
-  c.fillStyle=color;c.fill();c.strokeStyle=color;c.lineWidth=.42;c.lineJoin='round';c.stroke();
+  c.fillStyle=color;c.fill();c.strokeStyle=color;c.lineWidth=mesh.precision?.65:.42;c.lineJoin='round';c.stroke();
  };
  c.save();
  for(const item of projected){const {face,points}=item,colour=surface(face.mat,face.n,v,night,renderer.sceneInside,renderer.scenePower);
@@ -424,7 +426,7 @@ export function drawMesh(renderer,v,project,cs,front,night){
     }gradients.set(key,grad);
    }else gradients.set(key,colour);}
    fill(points,gradients.get(key));
-   if(face.mat==='glass'&&D<28&&Math.abs(face.n[2])>.28&&Math.abs(face.n[0])<.88){
+   if(!mesh.precision&&face.mat==='glass'&&D<28&&Math.abs(face.n[2])>.28&&Math.abs(face.n[0])<.88){
     const left=Math.min(...points.map(p=>p[0])),right=Math.max(...points.map(p=>p[0])),top=Math.min(...points.map(p=>p[1])),bottom=Math.max(...points.map(p=>p[1])),width=right-left,height=bottom-top;
     if(width>3&&height>3){
      c.save();c.beginPath();c.moveTo(...points[0]);for(const p of points.slice(1))c.lineTo(...p);c.closePath();c.clip();
@@ -452,7 +454,7 @@ export function drawMesh(renderer,v,project,cs,front,night){
  const p0=P(-capWidth/2,mesh.bt*.68,end),p1=P(capWidth/2,mesh.bt*.68,end);
  const ww=p0&&p1?Math.abs(p0[0]-p1[0]):0;
  if(ww>19&&!v.burnt){
-  const brandY=commercial?(v.kind==='bus'?v.height*.49:.61):(mesh.bt*(front?.87:.84)),b=P(0,brandY,end),badgeSize=clamp(ww*(commercial?.071:.050),5,17);
+  const brandY=commercial?(v.kind==='bus'?v.height*.49:.61):((front?mesh.badgeFront:mesh.badgeRear)??mesh.bt*(front?.87:.84)),b=P(0,brandY,end),badgeSize=clamp(ww*(commercial?.071:.050),5,17);
   c.save();c.textAlign='center';c.textBaseline='middle';
   if(b&&ww>29){c.font='800 '+badgeSize+'px system-ui';c.fillStyle='#17273288';c.fillText(v.operator||v.brand||'G5',b[0],b[1]+.6,ww*.84);c.fillStyle='#e3e7e4';c.fillText(v.operator||v.brand||'G5',b[0],b[1],ww*.84);}
   if(!front&&ww>50&&v.model){

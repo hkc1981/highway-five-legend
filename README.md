@@ -1,5 +1,5 @@
 # 雪隧傳說 / Xueshan Tunnel Legend
-Alpha 1.7 — an original playable browser driving experience, created independently of the reference game.
+Alpha 1.8 — an original playable browser driving experience, created independently of the reference game.
 
 ## Experience goal
 Experience familiar stop-and-go traffic on a condensed northbound Snow Mountain Tunnel journey, without encouraging risky driving.
@@ -114,3 +114,8 @@ Vehicle-body collisions use three original generated Foley samples (light bumper
 - Physical collision length/width use the chosen vehicle dimensions. Canvas and WebGL share model identity in their LOD caches. Representative model years/markets, approximated commercial bodywork and original procedural mesh limitations remain; see [VEHICLE_REFERENCES.md](VEHICLE_REFERENCES.md).
 - Expand the 3D 車款預覽 section in the selector to view the same model from front and rear and see its representative dimensions. The preview renders only on demand.
 - Regression: node tests/model-designs.test.mjs verifies all 50 independent road designs, dimensions, meshes, LODs and collision envelopes.
+
+### Alpha 1.8 — six individually sculpted passenger cars
+- Reduced the branded traffic and drivable passenger catalogue to Toyota Corolla Cross, Honda CR-V, Mercedes-Benz GLC, BMW X1, Tesla Model Y and Mazda CX-5, selected as representative common Taiwan-market models, not a definitive registration ranking. Coaches, trucks, taxi (Toyota), emergency vehicles and the fictional tank are retained; commercial support vehicles have no additional manufacturer brand.
+- Each active car has its own authored body and glasshouse stations, dimensions, axle layout, curved loft, wheel openings, lights, grille, door seams, mirrors and wheel designs in `dist/models/`. The shared surface tessellator in `dist/precision-vehicle.mjs` creates the actual geometry rather than stamping brand details onto a generic shell. Near mesh approximately 11–12k triangles, distant mesh approximately 2.3k; shared caching and mobile distance thresholds.
+- Menu now previews front, side and rear of the actual game mesh. Physical collision dimensions match the selected model; drivetrain values are balanced for play. Original stylized approximations based on publicly visible factory references, not manufacturer CAD or exact licensed assets. See [VEHICLE_REFERENCES.md](VEHICLE_REFERENCES.md). Real-device GPU and mobile performance remain to be tested.

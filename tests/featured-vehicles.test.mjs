@@ -1,19 +1,18 @@
 import assert from 'node:assert/strict';
 import {createGame,VEHICLES,SCENARIOS,step,fireTank} from '../dist/engine.mjs';
-import {catalogFor} from '../dist/catalog.mjs';
+import {catalogFor,PASSENGER_MODELS} from '../dist/catalog.mjs';
 import {getVehicleMesh,getTankMesh} from '../dist/vehicle-mesh.mjs';
+const expected=['TOYOTA COROLLA CROSS','HONDA CR-V','MERCEDES GLC','BMW X1','TESLA MODEL Y','MAZDA CX-5'];
+assert.deepEqual(PASSENGER_MODELS.map(v=>v.brand+' '+v.model),expected);
 for(const scenario of Object.keys(SCENARIOS)){
  const g=createGame(scenario);
  const tank=g.cars.find(c=>c.kind==='tank'&&c.s>0&&c.s<100);
- const swift=g.cars.find(c=>c.brand==='SUZUKI'&&c.model==='SWIFT'&&c.s>0&&c.s<100);
- assert(tank&&swift);assert(tank.desired<=VEHICLES.tank.max);assert.equal(swift.profile,'swift');
- assert(getTankMesh(tank).turret.length>80);
- assert(getVehicleMesh(swift,true).faces.length>getVehicleMesh(swift,false).faces.length*1.3);
- const driver=createGame(scenario,'swift');assert.equal(driver.car.profile,'swift');
- assert.equal(driver.car.model,'SWIFT');assert(driver.car.length<VEHICLES.compact.length);
- const war=createGame(scenario,'tank');war.phase='running';assert(fireTank(war));
- assert.equal(war.shots,1);assert(war.projectiles.length>0);
+ assert(tank);assert(tank.desired<=VEHICLES.tank.max);assert(getTankMesh(tank).turret.length>80);
+ assert(g.cars.every(c=>!c.brand||expected.includes(c.brand+' '+c.model)));
+ for(let i=0;i<6;i++){const driver=createGame(scenario,'sedan',{brandIndex:i});assert.equal(driver.car.brand+' '+driver.car.model,expected[i]);assert(getVehicleMesh(driver.car,true).precision);}
+ const war=createGame(scenario,'tank');war.phase='running';assert(fireTank(war));assert.equal(war.shots,1);assert(war.projectiles.length>0);
+ assert.equal(createGame(scenario,'bus').car.kind,'bus');
 }
-const i=catalogFor('hatch').findIndex(x=>x.model==='SWIFT');
-assert(i>=0);assert.equal(createGame('night','compact',{brandIndex:i}).car.profile,'swift');
-console.log('Featured tank and Suzuki Swift: player and NPC, distinct mesh, tank cannon, hatch catalog compatibility PASS.');
+assert.equal(catalogFor('suv').length,6);
+assert.equal(createGame('night','swift').car.brand,'TOYOTA'); // legacy id cannot resurrect removed Suzuki
+console.log('Six model-only player and NPC catalog; retained bus, tank, cannon and legacy id compatibility PASS.');

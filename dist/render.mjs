@@ -115,7 +115,7 @@ export class Renderer {
   const p0=P(-v.width*.4,mesh.bt*.65,end),p1=P(v.width*.4,mesh.bt*.65,end);
   if(!p0||!p1)return;const ww=Math.abs(p1[0]-p0[0]);if(ww<26)return;
   if(cars.some(o=>o!==v&&Math.abs(o.s-cs)<dist-1&&Math.abs(o.x-v.x)<(o.width+v.width)*.41))return;
-  const c=this.ctx,by=commercial?(v.kind==='bus'?v.height*.49:.61):mesh.bt*(front?.87:.84),badge=P(0,by,end);
+  const c=this.ctx,by=commercial?(v.kind==='bus'?v.height*.49:.61):((front?mesh.badgeFront:mesh.badgeRear)??mesh.bt*(front?.87:.84)),badge=P(0,by,end);
   c.save();c.textAlign='center';c.textBaseline='middle';
   if(badge){c.font='700 '+clamp(ww*(commercial?.07:.045),4,15)+'px system-ui';c.fillStyle='#e6e7e0';c.fillText(v.operator||v.brand||'G5',badge[0],badge[1],ww*.84);}
   if(!front&&ww>58&&v.model){const p=P(0,by-.09,end);if(p){c.font='650 '+clamp(ww*.029,4,10)+'px system-ui';c.fillStyle='#e3e4dc';c.fillText(v.model,p[0],p[1],ww*.48);}}

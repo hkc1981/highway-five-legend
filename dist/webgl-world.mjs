@@ -3,7 +3,7 @@
 import {ROAD,roadCenter,clamp} from './engine.mjs';
 import {activeOutage,trafficLightAt} from './traffic-events.mjs';
 import {getVehicleMesh,getTankMesh,vehicleMats} from './vehicle-mesh.mjs';
-import {vehicleMeshKey} from './model-designs.mjs';
+import {vehicleMeshKey,designFor} from './model-designs.mjs';
 import {terrainHeight,terrainRevision} from './geodata.mjs';
 const PI=Math.PI,TAU=PI*2,CHUNK=40,FAR=430;
 const norm=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l);};
@@ -334,7 +334,7 @@ export class WebGLWorld{
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);this.draw(this.shadow);gl.depthMask(true);gl.disable(gl.BLEND);
   gl.uniform1i(u.uLocal,1);
   for(const v of cars){
-   const detail=Math.abs(v.s-cs)<(renderer.profile?.detail||55)||v.id===-1||v.wrecked,mesh=this.getCar(v,detail);
+   const detail=Math.abs(v.s-cs)<(renderer.profile?.detail||55)*(designFor(v)?(renderer.mobile?.65:.84):1)||v.id===-1||v.wrecked,mesh=this.getCar(v,detail);
    const vx=roadCenter(v.s)+v.x,vy=(v.airY||0)+(v.groundY||0);gl.uniform4f(u.uVehicle,vx,vy,v.s,v.yaw||0);gl.uniform4f(u.uCar,v.width,v.length,v.height||1.5,v.roll||0);
    gl.uniform4f(u.uDamage,(v.damageFront||0)/100,(v.damageRear||0)/100,(v.damageSide||0)/100,roadCenter(v.s+1)-roadCenter(v.s));
    gl.uniform3fv(u.uTint,col(v.kind==='bus'?'#e4e8e4':v.color));gl.uniform1f(u.uWear,(v.damage||0)/100);gl.uniform1f(u.uBurnt,v.burnt?1:0);gl.uniform4f(u.uFlags,flags[0],flags[1],v.brake?1:0,v.reversing?1:0);

@@ -1,4 +1,4 @@
-import {branded} from './catalog.mjs';
+import {branded,PASSENGER_MODELS} from './catalog.mjs';
 import {geographicRoadCenter} from './geodata.mjs';
 import {createTrafficWorld,updateTrafficWorld,eventSpeed,driverTraits,registerTrafficCrash,registerBlastIncident,recordTraffic,advanceNpcLane} from './traffic-events.mjs';
 import {placeDriver,moveDriver,blocksVehicle,separatePedestrians,personTouchesVehicle} from './pedestrians.mjs';
@@ -12,31 +12,18 @@ export const SCENARIOS={
  night:{title:'午夜回家',description:'車流稀疏，挑戰平穩行駛。',density:.36,desired:25,weather:'夜間',seed:124},
  rain:{title:'雨夜壅塞',description:'濕滑道路、較長跟車距離。',density:1.15,desired:20,weather:'雨夜',seed:819}
 };
+// The old 'sedan' id remains the saved-game key for the consolidated passenger picker.
 export const VEHICLES={
- sedan:{title:'都會房車',accel:3.2,brake:7.6,steer:2.65,max:36,color:'#c8d2dc',length:4.5,width:1.83,height:1.48,eye:1.48,kind:'car',profile:'sedan',desc:'均衡操控，適合一般駕駛。'},
- suv:{title:'家庭休旅',accel:2.6,brake:6.8,steer:2.35,max:34,color:'#718a9b',length:4.7,width:1.94,height:1.72,eye:1.68,kind:'car',profile:'suv',desc:'較高坐姿，沉穩操控。'},
- compact:{title:'小型掀背',accel:3.5,brake:7.3,steer:2.95,max:32,color:'#f2a355',length:4,width:1.78,height:1.46,eye:1.46,kind:'car',profile:'hatch',desc:'輕巧靈活，反應迅速。'},
- swift:{title:'Suzuki Swift',accel:3.4,brake:7.5,steer:3.08,max:32,color:'#e7ba39',length:3.86,width:1.74,height:1.50,eye:1.42,kind:'car',profile:'swift',desc:'短車身、輕巧轉向，五門小型掀背。'},
- wagon:{title:'旅行車',accel:2.9,brake:7.2,steer:2.5,max:35,color:'#597181',length:4.86,width:1.88,height:1.53,eye:1.49,kind:'car',profile:'wagon',desc:'長車尾、較低重心，兼顧空間與操控。'},
- van:{title:'商旅休旅車',accel:2.15,brake:6.3,steer:2.05,max:31,color:'#ddd9ce',length:5.05,width:1.96,height:1.92,eye:1.88,kind:'car',profile:'van',desc:'高車身、長軸距，轉向與煞車需預留空間。'},
- coupe:{title:'雙門跑車',accel:4.1,brake:8.2,steer:3.05,max:38,color:'#ad413e',length:4.35,width:1.94,height:1.23,eye:1.22,kind:'car',profile:'coupe',desc:'低矮流線車身，反應靈敏。'},
+ sedan:{title:'一般汽車',accel:3.0,brake:7.4,steer:2.65,max:35,color:'#c8d2dc',length:4.46,width:1.825,height:1.62,eye:1.50,kind:'car',profile:'suv',desc:'六款台灣常見品牌主力休旅車，各自精細建模。'},
  bus:{title:'國道客運',accel:1.45,brake:5.2,steer:1.65,max:25.6,color:'#e7ded1',length:11.8,width:2.47,height:3.5,eye:2.65,kind:'bus',profile:'coach',desc:'長車身、高視野，考驗平穩駕駛與跟車距離。'},
  tank:{title:'戰車（履帶坦克）',accel:1.7,brake:5.5,steer:1.25,max:18,color:'#77815a',length:7.2,width:2.87,height:2.55,eye:2.12,kind:'tank',profile:'tank',desc:'街機坦克：Q/E 或觸控旋轉砲塔 360°，空白鍵發炮。'}
 };
-// Original traffic body configurations and paint palettes.
 export const TRAFFIC_MODELS=[
- {profile:'sedan',length:4.58,width:1.83,height:1.47,kind:'car'},
- {profile:'hatch',length:3.95,width:1.76,height:1.46,kind:'car'},
- {profile:'suv',length:4.8,width:1.97,height:1.75,kind:'car'},
- {profile:'wagon',length:4.88,width:1.87,height:1.54,kind:'car'},
- {profile:'van',length:5.12,width:1.98,height:1.91,kind:'car'},
- {profile:'coupe',length:4.35,width:1.92,height:1.27,kind:'car'},
- {profile:'taxi',length:4.7,width:1.83,height:1.52,kind:'car',color:'#e9b72e'},
- {profile:'pickup',length:5.27,width:1.99,height:1.8,kind:'car'},
+ ...PASSENGER_MODELS.map((_,i)=>({profile:'suv',kind:'car',...branded('suv',i)})),
+ {profile:'taxi',kind:'car',...branded('taxi',0),color:'#e9b72e'},
  {profile:'delivery',length:6.8,width:2.13,height:2.71,kind:'truck',truck:true},
  {profile:'truck',length:10.5,width:2.45,height:3.4,kind:'truck',truck:true},
- {profile:'coach',length:11.8,width:2.47,height:3.5,kind:'bus'},
- {profile:'swift',length:3.86,width:1.74,height:1.50,kind:'car'}
+ {profile:'coach',length:11.8,width:2.47,height:3.5,kind:'bus'}
 ];
 const PERSONALITIES=[
  {label:'耐心',honk:8.4,exit:25,gesture:'arms'},
@@ -49,27 +36,32 @@ const PERSONALITIES=[
  {label:'抱怨',honk:4.4,exit:13,gesture:'point'}
 ];
 function makeNPC(id,lane,s,base,random,heavy=false,featured=null){
- const weighted=[0,0,1,2,2,3,4,5,6,7,0,2,1,3,0,8];
- const original=TRAFFIC_MODELS[heavy?(id%3===0?9:10):weighted[(id*7+Math.floor(random()*weighted.length))%weighted.length]];
- const tank=featured==='tank'||(!featured&&id%47===19),swift=featured==='swift'||(!featured&&!heavy&&id%13===4);
- const model=tank?{profile:'tank',kind:'tank',length:VEHICLES.tank.length,width:VEHICLES.tank.width,height:VEHICLES.tank.height,turretAngle:0}:swift?TRAFFIC_MODELS.at(-1):original;
+ const weighted=[0,0,0,1,1,2,3,4,4,5,5,6,7];
+ const idx=heavy?(id%3===0?8:9):weighted[(id*7+Math.floor(random()*weighted.length))%weighted.length];
+ const tank=featured==='tank'||(!featured&&id%47===19);
+ const model=tank?{profile:'tank',kind:'tank',length:VEHICLES.tank.length,width:VEHICLES.tank.width,height:VEHICLES.tank.height,turretAngle:0}:TRAFFIC_MODELS[idx];
  if(tank)base=Math.min(base,VEHICLES.tank.max);
- const persona=PERSONALITIES[(id*5+3)%PERSONALITIES.length],badge=branded(model.profile,id*3+Math.floor(random()*19));
- return {id,lane,x:LANES[lane],s,v:base*.76,desired:base,...model,...badge,color:model.color||badge.color,operator:model.kind==='bus'?'葛瑪蘭客運':undefined,driverStyle:(id*5+3)%8,persona,brake:false,fear:0,fearState:'calm',temper:.85+random()*.55};
+ const persona=PERSONALITIES[(id*5+3)%PERSONALITIES.length],colorSeed=id*3+Math.floor(random()*19),i=idx<6?idx:colorSeed,colors=idx<6?PASSENGER_MODELS[idx].colors:null,badge=branded(model.profile,i,colors?colors[colorSeed%colors.length]:undefined);
+ return {id,lane,x:LANES[lane],s,v:base*.76,desired:base,...model,...badge,color:model.profile==='taxi'?model.color:badge.color,operator:model.kind==='bus'?'葛瑪蘭客運':undefined,driverStyle:(id*5+3)%8,persona,brake:false,fear:0,fearState:'calm',temper:.85+random()*.55};
 }
 export function roadCenter(s){return geographicRoadCenter(s);}
 export function rng(seed){let n=seed>>>0;return()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296;}}
 export function createGame(scenario='holiday',vehicle='sedan',spec={}){
+ vehicle=VEHICLES[vehicle]?vehicle:'sedan';
  const conf=SCENARIOS[scenario], baseCar=VEHICLES[vehicle], car={...baseCar,...branded(baseCar.profile||'sedan',spec.brandIndex??0,spec.colorIndex)},random=rng(conf.seed);
  if(car.kind==='bus')car.operator='葛瑪蘭客運';
- if(car.kind==='car')car.eye=Math.max(1.04,car.height-.12);
+ if(car.kind==='car'){
+  car.eye=Math.max(1.04,car.height-.12);
+  const tune={TOYOTA:[2.85,7.1,2.7,34],HONDA:[3.0,7.3,2.55,35],MERCEDES:[3.3,7.6,2.48,36],BMW:[3.5,7.7,2.72,36],TESLA:[3.9,7.6,2.5,37],MAZDA:[3.05,7.5,2.68,35]}[car.brand];
+  if(tune)[car.accel,car.brake,car.steer,car.max]=tune;
+ }
  const cars=[];
  let id=0;
  for(let lane=0;lane<2;lane++){
   let s=60+lane*27;
   while(s<ROAD.length+180){
    const heavy=random()<.10,base=conf.desired*(.79+random()*.40);
-   const npc=makeNPC(id++,lane,s,base,random,heavy,s===60?'swift':s===87?'tank':null);cars.push(npc);
+   const npc=makeNPC(id++,lane,s,base,random,heavy,s===87?'tank':null);cars.push(npc);
    s+=(32+random()*38)/conf.density+npc.length;
   }
  }

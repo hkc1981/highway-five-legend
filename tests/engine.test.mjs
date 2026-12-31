@@ -70,12 +70,12 @@ const {switchGear,nearestBehind,TRAFFIC_MODELS}=await import('../dist/engine.mjs
 g=createGame('night');g.phase='running';g.streaming=false;g.cars=[];g.player.s=30;g.player.acc=true;assert(switchGear(g));assert.equal(g.player.gear,'R');assert.equal(g.player.acc,false);advance(g,3,{gas:true});assert(g.player.s<25&&g.player.v<=4.2&&g.player.reverseDistance>5);assert(!switchGear(g));advance(g,1.5,{brake:true});assert(g.player.v<.45);assert(switchGear(g));assert.equal(g.player.gear,'D');advance(g,4,{gas:true});assert(g.player.s>25);
 g=createGame('night');g.phase='running';g.player.s=700;g.player.x=LANES[0];g.streaming=false;g.cars=[{...target(51,690,LANES[0]),desired:.01,v:0}];assert(switchGear(g));assert(nearestBehind(g).gap>0);advance(g,5,{gas:true});assert(g.player.s>=g.cars[0].s+(g.cars[0].length+g.player.length)/2);assert(g.player.collisions>0);assert(g.player.v<.7);assert(g.honks>=1);
 g=createGame('night');g.phase='running';g.streaming=false;g.cars=[];assert(switchGear(g));advance(g,40,{gas:true});assert.equal(g.player.s,ROAD.reverseBoundary);assert.equal(g.player.v,0);assert(mapModel(g,'near').start<=g.player.s);
-const diversity=createGame('holiday');assert(new Set(diversity.cars.map(c=>c.profile)).size>=9);assert(new Set(diversity.cars.map(c=>c.driverStyle)).size===8);assert(TRAFFIC_MODELS.length>=12&&TRAFFIC_MODELS.some(v=>v.profile==='swift'));
+const diversity=createGame('holiday');assert(new Set(diversity.cars.map(c=>c.profile)).size>=6);assert(new Set(diversity.cars.map(c=>c.driverStyle)).size===8);assert(TRAFFIC_MODELS.length===10);
 console.log('Reverse gear, stopped-only shift, rear collision, road boundary, minimap and traffic diversity verified.');
 const {BRAND_CATALOG,COLORS,branded}=await import('../dist/catalog.mjs');
 const {getVehicleMesh}=await import('../dist/vehicle-mesh.mjs');
-const brandedGame=createGame('night','suv',{brandIndex:6,colorIndex:6});assert.equal(brandedGame.car.brand,'TESLA');assert.equal(brandedGame.car.model,'MODEL Y');assert.equal(brandedGame.car.color,COLORS[6][1]);
-assert(new Set(diversity.cars.map(c=>c.brand)).size>=16);assert(new Set(diversity.cars.map(c=>c.model)).size>=30);assert(new Set(diversity.cars.map(c=>c.color)).size>=9);
+const brandedGame=createGame('night','sedan',{brandIndex:4,colorIndex:6});assert.equal(brandedGame.car.brand,'TESLA');assert.equal(brandedGame.car.model,'MODEL Y');assert.equal(brandedGame.car.color,COLORS[6][1]);
+assert.equal(new Set(diversity.cars.filter(c=>c.brand).map(c=>c.brand)).size,6);assert.equal(new Set(diversity.cars.filter(c=>c.brand).map(c=>c.model)).size,6);assert(new Set(diversity.cars.map(c=>c.color)).size>=9);
 for(const model of TRAFFIC_MODELS){
  const item={...model,...branded(model.profile,2)},hi=getVehicleMesh(item,true),lo=getVehicleMesh(item,false);assert(hi.faces.length>lo.faces.length*1.3);assert(hi.faces.every(f=>f.v.every(p=>p.every(Number.isFinite))));assert.equal(hi,getVehicleMesh(item,true));
 }
@@ -85,7 +85,7 @@ console.log('Real-world brand/model catalog, color selection, detailed geometry,
 g=createGame('holiday');g.phase='running';g.player.s=450;g.player.x=LANES[0];const initialId=g.nextTrafficId;
 advance(g,120,{brake:true});assert(g.streamedCount>15);assert(g.cars.some(c=>c.id>=initialId&&c.s<g.player.s));assert(g.cars.length<300);
 g=createGame('night');g.phase='running';g.streaming=false;g.player.s=700;g.player.x=LANES[0];g.cars=[{...target(21,692,LANES[0]),v:0,desired:15,persona:{honk:1,exit:1}}];
-advance(g,5,{brake:true});const driver=g.cars[0];assert(driver.driverOutside);const pos=[driver.driverX,driver.driverS];advance(g,2,{brake:true});assert(Math.hypot(driver.driverX-pos[0],driver.driverS-pos[1])>.3);
+advance(g,5,{brake:true});const driver=g.cars[0];assert(driver.driverOutside);let walked=0;for(let i=0;i<120;i++){const pos=[driver.driverX,driver.driverS];step(g,{brake:true},1/60);assert(driver.driverOutside);walked+=Math.hypot(driver.driverX-pos[0],driver.driverS-pos[1]);}assert(walked>.3,'driver must move during gesture even when returning toward starting point');
 g.player.x=LANES[1];advance(g,8,{brake:true});assert(!driver.driverOutside);assert(driver.s>690);
 g=createGame('night','tank');g.phase='running';g.streaming=false;g.cars=[];const x=g.player.x;advance(g,2,{turretRight:true,brake:true});assert(g.player.turretAngle>3&&g.player.turretAngle<3.2);assert.equal(g.player.x,x);advance(g,3,{turretRight:true,brake:true});assert(g.player.turretAngle>1&&g.player.turretAngle<2);
 g=createGame('night','tank');g.phase='running';g.streaming=false;g.player.s=700;g.player.turretAngle=Math.PI;g.cars=[target(101,674,LANES[0])];assert(fireTank(g));assert(g.projectiles[0].ds<0);advance(g,.3);assert.equal(g.destroyed,1);

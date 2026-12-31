@@ -4,7 +4,7 @@
 
 原創瀏覽器遊戲，以台灣國道五號、雪山隧道北返車流為靈感。重點是好玩、可信的交通行為、真實感、多樣性，以及手機也能順暢操作；不是複製其他遊戲，也不是駕訓或交通工程模擬器。
 
-- 當前版本：**Alpha 1.7**（2026-12-31，50 款道路車型專屬外觀）。
+- 當前版本：**Alpha 1.8**（2026-12-31，六款主力乘用車逐車精細建模）。
 - 線上遊戲：<https://highway-five-legend-kc.cuppedcarnation256.chatgpt.site/>
 - Alpha 1.5 原始碼基準：`8d8116eb815f6dc3ec129be83ad6ba313f5b6099`（原 Sites Git repo）；GitHub 移植後的 commit ID 可能不同。
 - 協作 Repo：<https://github.com/hkc1981/highway-five-legend>，主支 `main`。
@@ -40,8 +40,8 @@ python -m http.server 4173 --directory dist
 | `dist/road-scene.mjs` | 一般 Canvas 路景、山景、植被、隧道細節與程序材質 |
 | `dist/vehicle-mesh.mjs` | 程序建模、車燈、輪胎、玻璃、客運與可旋轉砲塔、LOD、車損形變 |
 | `dist/catalog.mjs` | 品牌、車型、顏色、模型尺寸與物理外框 |
-| `dist/model-designs.mjs`, `model-fascia.mjs` | 50 個道路車款專屬比例、軸距、輪廓與原創前後燈／護罩；不得回退為 trim/variant 共用車體 |
-| `dist/vehicle-preview.mjs` | 選單按需渲染實際車頭／車尾 3D 預覽 |
+| `dist/model-designs.mjs`, `dist/models/*.mjs`, `dist/precision-vehicle.mjs` | 六款獨立車身曲面控制點、玻璃輪廓、軸距、前後燈與護罩幾何；共用 tessellation 而非共用車殼；近遠距 LOD |
+| `dist/vehicle-preview.mjs` | 選單按需渲染實際車頭／車側／車尾 3D 預覽 |
 | `VEHICLE_REFERENCES.md` | 原廠參考連結、代表性尺寸與模型限制；非官方授權 CAD |
 | `dist/geodata.mjs`, `map.mjs` | 地理座標、壓縮路線、OSM raster 模式、DTM 匯入、小地圖及事件/恐懼標記 |
 | `dist/controls.mjs` | 多路輸入 ownership、觸控釋放、mobile layout、render profiles |
@@ -63,12 +63,12 @@ python -m http.server 4173 --directory dist
 
 ## 4. 使用者明確要求（不要回退）
 
-1. 車輛、道路、人與隧道要提高真實感；多種車型/品牌文字/多種顏色、保留 Suzuki Swift、客運（原創台灣客運風格塗裝）、坦克與救援車。模型與素材必須原創，不複製別的遊戲資產或精確商標美術。
+1. 車輛、道路、人與隧道要提高真實感；六品牌各一款主力車（Corolla Cross、CR-V、GLC、X1、Model Y、CX-5），多種顏色、保留客運（原創台灣客運風格塗裝）、坦克與救援車。模型與素材必須原創，不複製別的遊戲資產或精確商標美術。
 2. 前後車流持續供給，中央堵塞應同時擋住兩車道；NPC 會排隊、按喇叭、等待、下車抗議、走路避障並回車，發生事故後會有連鎖反應。
 3. 坦克 360° 獨立砲塔與連動視角、直線砲彈、低沉音效、爆炸後碎片火煙與殘骸、恐懼行為。撞擊有速度相關車損及歪轉/翻滾/飛起，不使用左右平移假轉向。
 4. 手機友善：油門旁為倒退/煞停，反向踏板先減速至零再換檔；同時按兩踏板只煞車。獨立多指輸入、轉向/砲塔/發射可並行，不遮住核心場景。Alpha 1.6 手機隱藏手動 D/R，方向狀態及踏板提示隨物理更新；踩踏板時按實際行進方向自動切換相機（砲塔主動旋轉可暫時獨立瞄準）。
 5. 保持 2.6km 短局、前後視角、倒車、小地圖（附近/全路線/OSM）、音效可開關、道路與實線細節。若加全長約13km，應做可選模式而不是取消短局。
-6. 事件模式可選 classic/dynamic/dense。影響遊戲性而非只有隨機動畫。任何新功能都要保持已有操作及車型可用。
+6. 事件模式可選 classic/dynamic/dense。影響遊戲性而非只有隨機動畫。任何新功能都要保持已有操作與六款乘用車、客運及戰車可用。
 
 ### 操作
 
@@ -86,14 +86,15 @@ git diff --check
 | 測試檔 | 驗收內容 |
 | --- | --- |
 | directional-pedals.test.mjs | 觸控方向轉換、煞停後換檔、ACC、雙踏板 |
-| engine.test.mjs | 三場景 × 九車種、IDM、堵塞、碰撞、倒車、砲彈、車型、音效 |
-| featured-vehicles.test.mjs | 坦克及 Swift 可選、可玩與 NPC 出現 |
+| engine.test.mjs | 三場景 × 三類可駕車種、IDM、堵塞、碰撞、倒車、砲彈、車型、音效 |
+| featured-vehicles.test.mjs | 六款乘用車、坦克與客運可選、可玩與 NPC 出現 |
+| model-designs.test.mjs | 六款個別曲面、燈具及車輪細節、近遠距 mesh/LOD、物理尺寸及快取 |
 | geodata.test.mjs | 路線與 TWD97、DTM、WebGL 幾何 |
 | mobile.test.mjs | Multitouch ownership、 release、viewport、render profiles |
 | traffic-events.test.mjs | 六類動態事件、連環撞擊、救援、失效與 classic 模式 |
 | turret-pedestrian-panic.test.mjs | OBB、行人下車空間與無重疊行走，360° 相機/直線砲彈對齊，燒毀殘骸、恐懼傳播與恢復 |
 
-每個 bug 先用實際反例重現，再修正並新增最小回歸測試；七組測試全過、`git diff --check` 通過。不得為通過測試而移除 assertion。以 deterministic 驗證為主，不用任意修改 seed 避開錯誤。
+每個 bug 先用實際反例重現，再修正並新增最小回歸測試；八組測試全過、`git diff --check` 通過。不得為通過測試而移除 assertion。以 deterministic 驗證為主，不用任意修改 seed 避開錯誤。
 
 手動 smoke：房車及坦克各開一局，油門/煞車/轉向/倒車/視角/暫停，小地圖。停在中央觀察兩側排隊、下車抗議及不重疊，坦克旋轉 0/90/180/270°、檢查瞄準與爆炸、恐懼連鎖、救援清場。比較 Canvas / WebGL 2；測 390×844/844×390、多指與音效。記錄錯誤 console、FPS 和真實裝置。
 
