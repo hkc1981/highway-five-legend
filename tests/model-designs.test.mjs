@@ -40,6 +40,30 @@ for(const key of ['minitruck','van']){
  assert.equal(g.player.length,d.length);assert.equal(g.player.width,d.width);
  assert(hi.faces.some(f=>f.mat===(key==='minitruck'?'bed':'rail')));
 }
+// Carry is a vehicle-specific cab-over mesh, with a painted door under
+// the window, a separate low tray and mechanical connections to both axles.
+const carry=createGame('holiday','minitruck').car;
+const carryHigh=getVehicleMesh(carry,true),carryLow=getVehicleMesh(carry,false);
+for(const mesh of [carryHigh,carryLow]){
+ assert.equal(mesh.construction,'cab-over-ladder-frame');
+ assert.deepEqual(mesh.cargoDimensions,[2.565,1.660]);
+ assert(Math.abs(mesh.axles[1]-mesh.axles[0]-2.205)<1e-8);
+ const parts=name=>mesh.faces.filter(f=>f.part===name);
+ for(const name of ['cab-shell','windshield','cab-doors','rear-window','mirrors','front-fascia','chassis','steel-wheels','cargo-tray','rear-fascia'])assert(parts(name).length,name);
+ assert(parts('windshield').filter(f=>f.mat==='glass').every(f=>f.v.every(p=>p[1]>=1.23&&p[1]<=1.75)));
+ assert(parts('cab-shell').some(f=>f.mat==='paint'&&f.v.every(p=>p[1]<1.0)));
+ assert(parts('cargo-tray').every(f=>f.v.every(p=>p[1]>=.63&&p[2]<=.53)));
+ assert(parts('front-fascia').some(f=>f.mat==='head')&&parts('rear-fascia').some(f=>f.mat==='tail'));
+ assert(parts('steel-wheels').some(f=>f.mat==='rimDark')&&parts('chassis').some(f=>f.mat==='underbody'));
+ assert(mesh.faces.every(f=>f.v.every(p=>p.every(Number.isFinite))));
+ for(const t of [0,.66,Math.PI/2,Math.PI+.66]){
+  const raw=rasterVehicle(mesh,carry,([x,y,z])=>[320-x*Math.cos(t)*100+z*Math.sin(t)*100,220-y*100+.3*(x*Math.sin(t)+z*Math.cos(t))*100,(x*Math.sin(t)+z*Math.cos(t))*.955+y*.3],vehicleMats,{view:[Math.sin(t),.3,Math.cos(t)]});
+  assert(raw&&raw.rgba.some((n,i)=>i%4===3&&n===255),'Carry view '+t);
+ }
+}
+const carryUltra=getVehicleMesh(carry,'ultra');
+assert(carryUltra.triangleCount>=95000&&carryUltra.triangleCount<=115000,carryUltra.triangleCount);
+console.log('Carry cab-over: '+carryHigh.triangleCount+' near / '+carryLow.triangleCount+' distant / '+carryUltra.triangleCount+' ultra');
 // Ultra resamples the continuous authored curves at ~100k faces, without increasing the normal traffic LOD.
 const ultraCar=createGame('night','sedan',{brandIndex:3}).car,ultra=getVehicleMesh(ultraCar,'ultra');
 assert(ultra.triangleCount>=98000&&ultra.triangleCount<=115000,ultra.triangleCount);

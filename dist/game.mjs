@@ -39,7 +39,7 @@ let previewAngle=0,previewUltra=false,previewRequest=0;
 function updateVehiclePreview(){
  if(!$('vehiclePreview').open||!g?.car)return;
  const car=g.car,angle=previewAngle,ultra=previewUltra&&car.kind==='car',generation=++previewRequest;
- $('previewUltra').disabled=car.kind!=='car';$('previewUltra').setAttribute('aria-pressed',String(ultra));
+ $('previewUltra').disabled=car.kind!=='car';$('previewUltra').setAttribute('aria-pressed',String(ultra));$('previewUltra').textContent=ultra?'返回一般預覽':'切換超精細（約 10 萬面）';
  $('previewDimensions').textContent=car.length.toFixed(2)+' × '+car.width.toFixed(2)+' × '+car.height.toFixed(2)+' m';
  $('previewFront').setAttribute('aria-pressed',String(angle===0));$('previewRear').setAttribute('aria-pressed',String(angle===1));$('previewSide').setAttribute('aria-pressed',String(angle===2));
  const paint=()=>{if(generation!==previewRequest||!$('vehiclePreview').open||!preview)return;const count=paintVehiclePreview($('vehiclePreviewCanvas'),car,angle,ultra);$('previewMeshInfo').textContent=count?count.toLocaleString('en-US')+' 三角面':'';};

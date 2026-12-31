@@ -24,3 +24,8 @@
 
 ## 戰車外觀
 - M1A2T 台灣陸軍外觀參考，見國防部 [《裝甲兵季刊》第279期封面說明及公開照片](https://www.mnd.gov.tw/en/File/56399#page=3)。原創 geometry：寬扁稜角砲塔、側裙、履帶、車頂外觀、後部籠架、原創林地迷彩色塊。不是官方模型或技術規格；保持原遊戲的碰撞外框、砲塔旋轉、射線與物理設定。
+
+### Carry 專屬結構（Alpha 1.9.1）
+- 對照 [台灣 Suzuki 原廠規格及四視圖](https://www.taiwansuzuki.com.tw/uploads/car_list/169336257999.pdf)、[車頭照片](https://c.8891.com.tw/news/suzuki/carry/9758) 與 [側面照片](https://www.carstuff.com.tw/car-news/item/30240-49-9-suzuki-carry.html)，不將照片嵌入模型。
+- 原廠總尺寸 4.195 × 1.765 × 1.905m、軸距 2.205m、貨台 2.565 × 1.660m、165/80 R13 輪胎；遊戲前後輪位置依軸距，前懸與曲面細節為視覺近似。
+- `carry-mesh.mjs` 的原創橫截面、鈑金駕駛室、車窗框、貨台底盤及鋼圈取代原 Carry passenger-car loft。四向 raster 驗證及各部件/LOD regression；仍非高精度原廠 CAD。

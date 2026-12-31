@@ -1,15 +1,7 @@
-// Suzuki Carry: single-cab, rear open flatbed with three independent drop sides.
+// Dimensions of the Taiwan-market Carry; original cab and tray surfaces live
+// in carry-mesh.mjs, not the passenger car loft.
 export default {
- brand:'SUZUKI',model:'CARRY',year:'2025',profile:'minitruck',length:4.195,width:1.765,height:1.905,wheelbase:2.205,frontOverhang:.655,tire:.302,tireWidth:.165,spokes:6,trim:6,
- body:[[0,.38,.27,.238,.92],[.03,.4,.28,.245,.94],[.08,.42,.28,.245,.94],[.18,.43,.28,.247,.95],[.31,.43,.28,.248,.96],[.46,.43,.28,.248,.955],[.565,.44,.30,.265,.95],[.595,.72,.449,.409,.94],[.622,.94,.515,.49,.95],[.70,.995,.537,.515,.97],[.81,1,.535,.512,.969],[.9,.975,.51,.483,.945],[1,.85,.475,.444,.89]],
- cabin:[[.596,.53,.79,.875],[.61,.70,.818,.89],[.628,.906,.812,.90],[.648,.985,.784,.91],[.687,1,.78,.91],[.73,.997,.78,.91],[.77,.982,.792,.912],[.813,.949,.817,.91],[.863,.800,.849,.907],[.91,.554,.889,.902]],
- roof:[.642,.814],pillars:[[.624,.026],[.653,.019],[.773,.023],[.855,.022],[.901,.026]],flatbed:true,clad:.15,sill:.14,edge:.026,roofRails:false,glassRoof:false,rearSpoiler:0,plateFront:.250,plateRear:.273,badgeFront:.471,badgeRear:.476,doorSeams:[.65,.88],
- fascia(f){
-  f.grille([[-.48,.261],[.48,.261],[.57,.358],[-.57,.358]],'grille','slats',4);
-  f.pair([[.55,.345],[.93,.351],[.954,.458],[.58,.468]],'lampHousing',.015);
-  f.pair([[.584,.36],[.90,.367],[.92,.447],[.595,.452]],'head',.028);
-  f.pair([[.60,.434],[.90,.434],[.916,.448],[.60,.449]],'ledWhite',.037);
-  f.patch([[-.88,.156],[.88,.156],[.94,.204],[-.94,.204]],'bumper',.012);
- },
- tail(r){r.patch([[-.86,.147],[.86,.147],[.9,.203],[-.9,.203]],'underbody',.023);r.pair([[.65,.21],[.95,.21],[.95,.29],[.65,.29]],'tail',.032);r.pair([[.67,.26],[.92,.26],[.92,.279],[.67,.279]],'ledRed',.04);}
+ brand:'SUZUKI',model:'CARRY',year:'2025',profile:'minitruck',
+ length:4.195,width:1.765,height:1.905,wheelbase:2.205,frontOverhang:.655,
+ tire:.2971,tireWidth:.165,trim:6,flatbed:true
 };

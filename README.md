@@ -1,5 +1,5 @@
 # 雪隧傳說 / Xueshan Tunnel Legend
-Alpha 1.9 — an original playable browser driving experience, created independently of the reference game.
+Alpha 1.9.1 — an original playable browser driving experience, created independently of the reference game.
 
 ## Experience goal
 Experience familiar stop-and-go traffic on a condensed northbound Snow Mountain Tunnel journey, without encouraging risky driving.
@@ -125,3 +125,8 @@ Vehicle-body collisions use three original generated Foley samples (light bumper
 - Individually authored hood, shoulder, roof and rear profiles, wrap-around lamps and body panel details, open flatbed cargo architecture or high-roof van side panels, physical dimensions. Original approximations informed by manufacturer documents, not licensed CAD.
 - Shared vertex normals; depth-tested vehicle preview and limited CPU raster fallback for the player's car, refined clearcoat lighting for WebGL. Preview now shows an actual triangle count. Normal traffic uses near ≈ 11–12k and distant ≈ 2.3k. Optional `ultra` tessellation samples the original continuous body/greenhouse curves rather than adding coplanar triangles; seven passenger cars 100,276–106,510 triangles. Opt in via preview button or Pause > Graphics on desktop WebGL: player car only, not NPCs. First generation can take seconds. Mobile live gameplay remains normal LOD; only one ultra CPU/GPU mesh cached. Desktop/mobile GPU performance has not been measured on physical devices.
 - Tank visual upgrade: original M1A2T-inspired broad angular turret, long bustle/basket, side skirts, subtle woodland camouflage and track details. Fictional arcade mechanics, collision hull and projectile origin stay unchanged; published photo reference, not a technical replica.
+
+### Alpha 1.9.1 — Carry cab-over rebuild
+- Replaced the passenger-car-derived Carry loft with a dedicated original truck body, based on the Taiwan Suzuki dimensional drawing and front/side reference photos: painted cab with framed windscreen and doors, horizontal grille and separate rectangular lamp clusters, shaped wheel openings, steel wheels, ladder frame and axles, shallow pressed-metal 2.565 × 1.660 m tray, drop sides and rear lamps. The independent cab and tray use real geometry in the same renderer in-game and in the preview.
+- Normal/low/ultra counts: 13,156 / 3,972 / 100,036 triangles. The shape and structural details survive LOD changes; the former distorted glass-bubble cab is removed. Other vehicle models and gameplay mechanics are unchanged. The preview button now distinguishes selecting ultra from the actual active count.
+- Factory reference is public imagery, not licensed CAD, photogrammetry or scanned assets. Dimensions match the published overall measurements; body details are authored visual approximations.
