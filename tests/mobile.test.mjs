@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {InputState,mobileLayout,renderProfile} from '../dist/controls.mjs';
+const s=new InputState(['left','right','gas','brake','forward','reverse','fire','turretLeft','turretRight']);
+s.set('pointer:1','left');s.set('pointer:2','gas');assert(s.value.left&&s.value.gas);
+s.set('pointer:1','right');assert(!s.value.left&&s.value.right&&s.value.gas);
+s.set('key:g','gas');s.release('pointer:2');assert(s.value.gas);s.release('key:g');assert(!s.value.gas);
+s.set('pointer:10','reverse');s.set('pointer:11','left');assert(s.value.reverse&&s.value.left);s.set('pointer:10','forward');assert(!s.value.reverse&&s.value.forward&&s.value.left);s.release('pointer:10');s.release('pointer:11');
+s.set('pointer:3','fire');s.set('pointer:4','turretRight');s.clear();assert(Object.values(s.value).every(v=>!v));
+assert(mobileLayout(390,844));assert(mobileLayout(844,390));assert(!mobileLayout(1280,720));assert(mobileLayout(1280,800,true));
+assert(renderProfile(true,'auto').interval>renderProfile(false,'auto').interval);
+assert(renderProfile(true,'smooth').far<renderProfile(true,'auto').far);
+assert(renderProfile(true,'auto',.1).scale>=.72);
+console.log('Multi-touch, source release, viewport classification, render profiles: PASS');
