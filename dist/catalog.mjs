@@ -9,18 +9,21 @@ export const COLORS=[
  ['亮白','#f5f4ee'],['深紫','#484756']
 ];
 const B=(brand,model,trim=0,colors=[0,1,2,3,4,6])=>({brand,model,trim,colors});
-// Exactly six passenger brands, each represented by a single common Taiwan road model.
+// Exactly seven passenger brands, each represented by a single common Taiwan road model.
 export const BRAND_CATALOG={
- suv:[B('TOYOTA','COROLLA CROSS',0,[0,1,2,3,4,6,8,10]),B('HONDA','CR-V',1,[0,1,2,3,4,5,6]),B('MERCEDES','GLC',2,[0,1,2,3,4,7,10]),B('BMW','X1',3,[0,1,2,3,4,6,8,14]),B('TESLA','MODEL Y',4,[0,1,2,3,4,6]),B('MAZDA','CX-5',5,[0,1,2,3,4,6,7,12])],
+ passenger:[B('TOYOTA','COROLLA CROSS',0,[0,1,2,3,4,6,8,10]),B('HONDA','CR-V',1,[0,1,2,3,4,5,6]),B('MERCEDES','C-CLASS',2,[0,1,2,3,4,7,10]),B('BMW','3 SERIES',3,[0,1,2,3,4,6,8,14]),B('TESLA','MODEL 3',4,[0,1,2,3,4,6]),B('MAZDA','MAZDA3 5D',5,[0,1,2,3,4,6,7,12]),B('SUZUKI','SWIFT',6,[0,1,3,4,6,8,14,15])],
  // Taxi shares the same Corolla Cross geometry; commercial and special vehicles
  // have no extra manufacturer identities.
+ minitruck:[B('SUZUKI','CARRY',6,[0,1,3,4,5,8,16])],
+ van:[B('TOYOTA','TOWN ACE VAN',0,[0,1,3,4,5,16])],
  taxi:[B('TOYOTA','COROLLA CROSS',0,[15])],
  delivery:[B('','輕型廂式貨車',0,[0,1,4,16])],
  truck:[B('','大型貨車',1,[0,1,4,16])],
  coach:[B('','國道客運',5,[0,1,5,12])],
- tank:[B('','履帶戰車',0,[8,9,2])]
+ tank:[B('','M1A2T',0,[8])]
 };
-export const PASSENGER_MODELS=BRAND_CATALOG.suv;
+export const PASSENGER_MODELS=BRAND_CATALOG.passenger;
+export const SMALL_COMMERCIAL_MODELS=[...BRAND_CATALOG.minitruck,...BRAND_CATALOG.van];
 export function catalogFor(profile){return BRAND_CATALOG[profile]||PASSENGER_MODELS;}
 export function branded(profile,index,colorIndex){
  const list=catalogFor(profile),b=list[((index%list.length)+list.length)%list.length];

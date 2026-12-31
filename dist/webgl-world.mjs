@@ -141,14 +141,15 @@ function vehicleMaterial(name){
  if(name==='tail'||name==='ledRed')return mat(name==='tail'?'#ae201e':'#f1553b',.08,.22,0,8);
  if(name==='reverse')return mat('#b4c3b9',.07,.20,0,9);
  if(['rim','chrome','chromeDark','brakeDisc','lensSilver','rail','barrelBand'].includes(name))return mat(c,.78,.27);
+ if(name.startsWith('camo'))return mat(c,.18,.83,0,4);
  if(name.startsWith('armor')||name.startsWith('track')||name.startsWith('hub')||name==='barrel')return mat(c,.45,.64,0,4);
  return mat(c,.06,.66);
 }
 const smoothGroup=n=>n.startsWith('paint')?'paint':n==='glass'||n==='glassRoof'?'glass':n==='rubber'||n==='tread'?'wheel':null;
 export function meshVertices(faces){
  const shared=new Map(),b=new Builder(),key=(p,g)=>g+':'+p.map(v=>Math.round(v*10000)).join(',');
- for(const f of faces){const g=smoothGroup(f.mat);if(!g)continue;for(const p of f.v){const k=key(p,g);if(!shared.has(k))shared.set(k,[]);shared.get(k).push(f.n);}}
- for(const f of faces){const g=smoothGroup(f.mat),ns=f.v.map(p=>{if(!g)return f.n;const ns=shared.get(key(p,g))||[f.n],sum=[0,0,0];for(const n of ns){const d=n.reduce((v,x,i)=>v+x*f.n[i],0);if(d>.38)for(let i=0;i<3;i++)sum[i]+=n[i]*(.2+d);}return norm(sum);});b.face(f.v,vehicleMaterial(f.mat),ns);}
+ for(const f of faces){if(f.normals)continue;const g=smoothGroup(f.mat);if(!g)continue;for(const p of f.v){const k=key(p,g);if(!shared.has(k))shared.set(k,[]);shared.get(k).push(f.n);}}
+ for(const f of faces){const g=smoothGroup(f.mat),ns=f.normals||f.v.map(p=>{if(!g)return f.n;const ns=shared.get(key(p,g))||[f.n],sum=[0,0,0];for(const n of ns){const d=n.reduce((v,x,i)=>v+x*f.n[i],0);if(d>.38)for(let i=0;i<3;i++)sum[i]+=n[i]*(.2+d);}return norm(sum);});b.face(f.v,vehicleMaterial(f.mat),ns);}
  return new Float32Array(b.arr);
 }
 // Perspective is mathematically aligned with the existing camera and 2D character/effects overlay.
@@ -268,6 +269,10 @@ void main(){
  }
  env*=power;
  lit+=env*(F0+fresnel*(1.-F0))*(1.-rough*.6)*(.32+metal*.45);
+ if(kind>.5&&kind<1.5){
+  float coat=0.035+0.30*pow(1.-NoV,4.);
+  lit+=env*coat*(1.-rough*.55);
+ }
  if(kind>1.5&&kind<2.5){
   // Dark, coated glazing, subtle cabin silhouettes, and reflected luminaire strip.
   float cabin=1.;
@@ -310,7 +315,8 @@ export class WebGLWorld{
  getCar(v,detail){
   const key=vehicleMeshKey(v,detail);
   if(this.vehicles.has(key))return this.vehicles.get(key);
-  const mesh=v.kind==='tank'?getTankMesh(v):getVehicleMesh(v,detail),res={body:this.upload(meshVertices(mesh.faces)),turret:mesh.turret?this.upload(meshVertices(mesh.turret)):null};
+  if(detail==='ultra')for(const [k,old] of this.vehicles){if(k.endsWith(':ultra')){this.delete(old.body);this.delete(old.turret);this.vehicles.delete(k);}}
+  const mesh=v.kind==='tank'?getTankMesh(v,detail):getVehicleMesh(v,detail),res={body:this.upload(meshVertices(mesh.faces)),turret:mesh.turret?this.upload(meshVertices(mesh.turret)):null};
   this.vehicles.set(key,res);
   if(this.vehicles.size>110){const oldest=this.vehicles.keys().next().value,old=this.vehicles.get(oldest);this.delete(old.body);this.delete(old.turret);this.vehicles.delete(oldest);}
   return res;
@@ -334,7 +340,7 @@ export class WebGLWorld{
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);this.draw(this.shadow);gl.depthMask(true);gl.disable(gl.BLEND);
   gl.uniform1i(u.uLocal,1);
   for(const v of cars){
-   const detail=Math.abs(v.s-cs)<(renderer.profile?.detail||55)*(designFor(v)?(renderer.mobile?.65:.84):1)||v.id===-1||v.wrecked,mesh=this.getCar(v,detail);
+   const detail=renderer.profile?.ultra&&v.id===-1&&designFor(v)&&v.kind==='car'?'ultra':Math.abs(v.s-cs)<(renderer.profile?.detail||55)*(designFor(v)?(renderer.mobile?.65:.84):1)||v.id===-1||v.wrecked,mesh=this.getCar(v,detail);
    const vx=roadCenter(v.s)+v.x,vy=(v.airY||0)+(v.groundY||0);gl.uniform4f(u.uVehicle,vx,vy,v.s,v.yaw||0);gl.uniform4f(u.uCar,v.width,v.length,v.height||1.5,v.roll||0);
    gl.uniform4f(u.uDamage,(v.damageFront||0)/100,(v.damageRear||0)/100,(v.damageSide||0)/100,roadCenter(v.s+1)-roadCenter(v.s));
    gl.uniform3fv(u.uTint,col(v.kind==='bus'?'#e4e8e4':v.color));gl.uniform1f(u.uWear,(v.damage||0)/100);gl.uniform1f(u.uBurnt,v.burnt?1:0);gl.uniform4f(u.uFlags,flags[0],flags[1],v.brake?1:0,v.reversing?1:0);

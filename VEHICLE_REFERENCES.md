@@ -1,19 +1,26 @@
-# 車款造型參考與建模備註 — Alpha 1.8
+# 車款造型參考與建模備註 — Alpha 1.9
 
-2026-12-31：依使用者要求將 50 款道路車型縮為六個品牌、每品牌一款台灣常見的代表車。這是以近年市場銷售與既有道路能見度選定的組合，而非宣稱每一品牌的全車系絕對銷量第一。因台灣休旅車普及而優先選擇 SUV；客運、貨車、救援車與原創戰車保留，計程車仍使用 Toyota 同款車體，沒有再引入其他乘用車品牌。
+2026-12-31：使用者要求一般乘用車兼顧多樣性，七個品牌各一車款（兩台 SUV、三台 sedan、兩台 hatch）並增列小型商用車。保留原創戰車、客運、泛用中／大型貨車與救援車；計程車使用 Corolla Cross 同款車體。選擇為台灣道路常見代表車，不是銷量排名。
 
 | 車型 / 代表世代 | 遊戲 L × W × H / 軸距 (m) | 個別特徵 | 原廠參考 |
 |---|---|---|---|
-| Toyota Corolla Cross（2025 小改款） | 4.460 × 1.825 × 1.620 / 2.640 | 蜂巢護罩、小改款雙光源燈、車頂與輪拱 | [Toyota Taiwan](https://www.toyota.com.tw/showroom/COROLLA%20CROSS/fullsepc.aspx) |
-| Honda CR-V（2026 第六代） | 4.690 × 1.866 × 1.681 / 2.700 | 長車頭、蜂巢格柵、C 柱延伸尾燈 | [Honda Taiwan](https://www.honda-taiwan.com.tw/2026CR-V/) |
-| Mercedes-Benz GLC（X254） | 4.716 × 1.890 × 1.640 / 2.888 | 寬盾形護罩、細長連接式尾燈、較長軸距 | [Mercedes-Benz Taiwan](https://www.mercedes-benz.com.tw/passengercars/models/compare.html/mercedes-benz-glc-vs-mercedes-benz-gle) |
-| BMW X1（U11） | 4.500 × 1.845 × 1.642 / 2.692 | 雙腎型格柵、L 型燈、方正肩線 | [BMW Taiwan 規格表](https://www.bmw.com.tw/content/dam/bmw/marketTW/bmw_com_tw/technicaldata/x-series/221101-bmw-x1-u11-ix1-u11e-technical-data.pdf.asset.1667285454476.pdf#page=6) |
-| Tesla Model Y（2025 Juniper） | 4.790 × 1.920 × 1.624 / 2.890 | 低車頭、貫穿燈、玻璃車頂、斜背 | [Tesla 規格](https://www.tesla.com/ownersmanual/modely/zh_tw/GUID-1E76B638-7B12-4D9A-8767-94B7F1E92A0E.html) · [新款造型](https://www.tesla.com/learn/introducing-new-model-y) |
-| Mazda CX-5（KF 世代） | 4.575 × 1.845 × 1.680 / 2.700 | 盾形網格護罩、長鼻、環形尾燈 | [Mazda Taiwan 2025 年式](https://www.mazda.com.tw/news/news/20240801/) |
+| Toyota Corolla Cross（2025 小改款） | 4.460 × 1.825 × 1.620 / 2.640 | 小改款護罩、輪拱與燈組 | [Toyota Taiwan](https://www.toyota.com.tw/showroom/COROLLA%20CROSS/fullsepc.aspx) |
+| Honda CR-V（2026 第六代） | 4.690 × 1.866 × 1.681 / 2.700 | 長車頭、蜂巢格柵與高 C 柱尾燈 | [Honda Taiwan](https://www.honda-taiwan.com.tw/2026CR-V/) |
+| Mercedes-Benz C-Class（W206） | 4.751 × 1.820 × 1.438 / 2.865 | 長軸房車、盾形護罩、細長尾燈 | [Mercedes-Benz Taiwan](https://www.mercedes-benz.com.tw/passengercars/models/saloon/c-class/overview.html) |
+| BMW 3 Series（G20 LCI） | 4.713 × 1.827 × 1.440 / 2.851 | 雙腎護罩、L 形燈、運動房車 | [BMW Taiwan 型錄](https://www.bmw.com.tw/content/dam/bmw/marketTW/bmw_com_tw/download/e-brochure/bmw-3-series-lci-g20-brochure.pdf.asset.1665716944847.pdf#page=28) |
+| Tesla Model 3（2024 Highland） | 4.720 × 1.850 × 1.441 / 2.875 | 低車頭、斜背、細長燈具及玻璃車頂 | [Tesla 尺寸](https://www.tesla.com/ownersmanual/model3/zh_tw/GUID-56562137-FC31-4110-A13C-9A9FC6657BF0.html) |
+| Mazda3 5D（BP） | 4.460 × 1.795 × 1.435 / 2.725 | 長鼻、寬 C 柱、環形尾燈 | [Mazda Taiwan 規格](https://www.mazda.com.tw/globalassets/cars/mazda3/pdf/MAZDA3_Spec_0727.pdf#page=1) |
+| Suzuki Swift（2024 四代） | 3.860 × 1.735 × 1.480 / 2.450 | 短軸掀背、短前後懸、L 型燈 | [Taiwan Suzuki 規格](https://www.taiwansuzuki.com.tw/uploads/car_list/172127387457.pdf#page=2) |
+| Suzuki Carry（小貨車） | 4.195 × 1.765 × 1.905 / 2.205 | 短單排座駕駛室、獨立三面開放貨台 | [Taiwan Suzuki 規格](https://www.taiwansuzuki.com.tw/uploads/car_list/169336257999.pdf#page=1) |
+| Toyota Town Ace Van（箱型車） | 4.045 × 1.665 × 1.930 / 2.650 | 高屋頂、滑門、貨艙鈑金 | [Toyota Taiwan 規格](https://www.toyota.com.tw/showroom/TOWNACEVAN/fullsepc.aspx) |
 
 ## 建模與驗證
 
-- 每款車獨立撰寫在 `dist/models/`；`model-designs.mjs` 提供查詢，`precision-vehicle.mjs` 生成三維曲面、輪拱和車頭／尾燈組等幾何。不是套用同一個 SUV 外殼。近 11,036–11,562 triangles，遠 2,288–2,340 triangles；Canvas 與 WebGL 使用同一套 mesh。材質和車身光照依渲染器近似。
-- 車長、寬、高與軸距是參考代表性世代的遊戲尺寸；部分為近似值，非所有台灣年式或配備的精確官方規格。實際車速及動力為遊戲平衡，碰撞外框則跟隨車款尺寸。
-- 原創近似建模，未下載或嵌入原廠照片、CAD、實車掃描、商標圖檔；品牌文字僅辨識參考，不表示官方授權或背書。尚未逐一驗證實車每一曲面。
-- `node --test tests/model-designs.test.mjs` 檢查獨立 mesh、燈具、LOD、邊界與軸距對齊，完整遊戲回歸用 `node --test`。實機 GPU 效能待驗證。
+- 每款車獨立撰寫在 `dist/models/`；`model-designs.mjs` 提供查詢，`precision-vehicle.mjs` 生成三維曲面、輪拱、車頭／尾燈、側燈、開放貨台或箱型貨艙。一般近距約 11–12k triangles、遠距約 2.3k triangles；可選超精細 LOD 以 193 段縱向採樣、6 倍連續跨截面採樣、細輪拱、曲面端蓋重新生成，乘用車實測約 100,276–106,510 triangles。這不是利用共面三角形灌數字；不過曲面細分不能代替準確的造型來源或真正的掃描/CAD。
+- 車長、寬、高與軸距為參考代表性年式的遊戲尺寸，其中部分是近似值，並非所有台灣配備的官方認證規格；速度及動力是遊戲平衡，碰撞外框跟隨車款尺寸。
+- Original approximate models only. 未下載或嵌入原廠照片、CAD、實車掃描、商標圖檔；品牌文字僅辨識參考，不表示官方授權或背書。沒有逐一核對實車每一曲面。
+- Preview 用同一 mesh、平滑頂點法線、CPU 深度緩衝及反光近似；GPU 用現有 WebGL PBR 近似。選配 Ultra 僅靜態預覽、桌機 GPU 玩家車，手機行駛禁止；快取只留一個超精細模型，首次建立可能延遲。實機 GPU/手機效能仍待測量。
+- `node --test` 驗證構型、車輛尺寸、碰撞、控制、NPC 及 raster 深度遮擋；測試不能取代實車視覺比對與手機實機驗收。
+
+## 戰車外觀
+- M1A2T 台灣陸軍外觀參考，見國防部 [《裝甲兵季刊》第279期封面說明及公開照片](https://www.mnd.gov.tw/en/File/56399#page=3)。原創 geometry：寬扁稜角砲塔、側裙、履帶、車頂外觀、後部籠架、原創林地迷彩色塊。不是官方模型或技術規格；保持原遊戲的碰撞外框、砲塔旋轉、射線與物理設定。

@@ -8,6 +8,7 @@ s.set('key:g','gas');s.release('pointer:2');assert(s.value.gas);s.release('key:g
 s.set('pointer:10','reverse');s.set('pointer:11','left');assert(s.value.reverse&&s.value.left);s.set('pointer:10','forward');assert(!s.value.reverse&&s.value.forward&&s.value.left);s.release('pointer:10');s.release('pointer:11');
 s.set('pointer:3','fire');s.set('pointer:4','turretRight');s.clear();assert(Object.values(s.value).every(v=>!v));
 assert(mobileLayout(390,844));assert(mobileLayout(844,390));assert(!mobileLayout(1280,720));assert(mobileLayout(1280,800,true));
+assert(renderProfile(false,'ultra').ultra);assert(!renderProfile(true,'ultra').ultra);
 assert(renderProfile(true,'auto').interval>renderProfile(false,'auto').interval);
 assert(renderProfile(true,'smooth').far<renderProfile(true,'auto').far);
 assert(renderProfile(true,'auto',.1).scale>=.72);

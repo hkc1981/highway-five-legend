@@ -18,6 +18,7 @@ export class Renderer {
  resize(){const rect=this.canvas.getBoundingClientRect();this.w=Math.max(1,rect.width);this.h=Math.max(1,rect.height);const d=Math.min(devicePixelRatio||1,this.profile?.scale||1.6);const pw=Math.round(this.w*d),ph=Math.round(this.h*d);if(this.canvas.width!==pw||this.canvas.height!==ph){this.canvas.width=pw;this.canvas.height=ph;}this.ctx.setTransform(d,0,0,d,0,0);}
  poly(points,color){if(points.some(p=>!p||!Number.isFinite(p[0])||!Number.isFinite(p[1])))return;const c=this.ctx;c.fillStyle=color;c.beginPath();c.moveTo(...points[0]);for(let i=1;i<points.length;i++)c.lineTo(...points[i]);c.closePath();c.fill();}
  draw(g,preview=false){
+  this.scenePreview=preview;
   const c=this.ctx,w=this.w,h=this.h,p=g.player;
   const special=g.car.kind==='bus'||g.car.kind==='tank',rear=g.rearView&&!preview,chase=g.camera==='chase'&&!preview&&!rear,turret=g.vehicle==='tank'&&!preview&&!rear,pose=turret?turretCameraPose(g,chase):null,dir=pose?.dir??(rear?-1:1);
   const cs=pose?.cs??(preview?790:p.s+(rear?.5:chase?-(g.car.length/2+(special?10:5.75)):0)),cx=pose?.cx??(preview?-.2:p.x),cy=pose?.cy??(preview?(special?3.8:2.65):rear?Math.max(2.25,g.car.eye+.35):chase?(special?g.car.height+1.12:3.15):g.car.eye),focal=this.mobile&&w<h?Math.max(w*.76,h*.48):this.mobile&&chase?Math.max(w*.48,h*.72):Math.max(w*.62,h*.82),horizon=h*(this.mobile&&w<h?(preview?.12:.36):this.mobile&&chase?.23:.42)+(p.s>=ROAD.portalIn&&p.s<=ROAD.portalOut?(pose?pose.cos:dir)*ROAD.grade*focal:0);

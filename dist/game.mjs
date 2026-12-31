@@ -13,7 +13,7 @@ const mapping={ArrowUp:'gas',w:'gas',ArrowDown:'brake',s:'brake',ArrowLeft:'left
 let chosen='holiday',g=createGame(),last=performance.now(),lastHud=0,accumulator=0,audio=null,sound=false;
 let preview=true,mapMode='near',lastShots=0,lastDestroyed=0,lastHonks=0;
 let mobile=false,mapCollapsed=false,quality='auto',renderScale=1.0,lastDraw=-Infinity,drawDirty=true,renderCost=0,qualityCheck=0;
-try{const q=localStorage.getItem('g5-quality');if(['auto','high','smooth','compat'].includes(q))quality=q;}catch{}
+try{const q=localStorage.getItem('g5-quality');if(['auto','high','ultra','smooth','compat'].includes(q))quality=q;}catch{}
 const pointerGroups=new Map();
 function paintControls(){
  document.querySelectorAll('[data-key]').forEach(b=>b.classList.toggle('held',!!input[b.dataset.key]));
@@ -32,11 +32,20 @@ function setMapCollapsed(value){mapCollapsed=!!value&&mobile;document.querySelec
 function setVisible(id,on){$(id).classList.toggle('hidden',!on);}
 function currentSpec(){return {brandIndex:Number($('brandSelect').value||0),colorIndex:Number($('paintSelect').value||0)};}
 function configureBrands(){document.querySelectorAll('[data-vehicle]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.vehicle===$('vehicle').value)));const list=catalogFor(VEHICLES[$('vehicle').value].profile);$('brandSelect').replaceChildren(...list.map((b,i)=>{const o=document.createElement('option');o.value=i;o.textContent=(b.brand+' '+b.model).trim();return o;}));configurePaint();}
-function configurePaint(){const b=catalogFor(VEHICLES[$('vehicle').value].profile)[Number($('brandSelect').value)||0];$('paintSelect').replaceChildren(...b.colors.map(i=>{const o=document.createElement('option');o.value=i;o.textContent=COLORS[i][0];return o;}));if(b.colors.includes(1))$('paintSelect').value='1';}
+function configurePaint(){const b=catalogFor(VEHICLES[$('vehicle').value].profile)[Number($('brandSelect').value)||0];$('paintSelect').replaceChildren(...b.colors.map(i=>{const o=document.createElement('option');o.value=i;o.textContent=$('vehicle').value==='tank'?'林地迷彩':COLORS[i][0];return o;}));if(b.colors.includes(1))$('paintSelect').value='1';}
 function rebuildPreview(){g=createGame(chosen,$('vehicle').value,currentSpec());preview=true;vehicleDescription();updateVehiclePreview();invalidate();}
 function start(){const mode=$('eventMode').value;g=createGame(chosen,$('vehicle').value,{...currentSpec(),liveEvents:mode!=='classic',eventMode:mode,eventSeed:(Date.now()^Math.floor(Math.random()*4294967296))>>>0});$('eventHistoryPanel').open=false;g.phase='running';lastShots=0;lastDestroyed=0;lastHonks=0;$('rearBtn').textContent='後視';$('rearBtn').disabled=false;if(mobile||g.car.kind==='bus'||g.car.kind==='tank')g.camera='chase';preview=false;$('app').classList.add('playing');$('app').classList.toggle('tank-playing',g.vehicle==='tank');setMapCollapsed(mobile&&view.h<501);invalidate();accumulator=0;clearInput();$('pauseBtn').textContent='暫停';setVisible('menu',false);setVisible('hud',true);setVisible('tankFire',g.vehicle==='tank');setVisible('pauseOverlay',false);setVisible('resultOverlay',false);$('pauseBtn').disabled=false;$('cameraBtn').disabled=false;hud(true);}
-let previewAngle=0;
-function updateVehiclePreview(){if(!$('vehiclePreview').open||!g?.car)return;paintVehiclePreview($('vehiclePreviewCanvas'),g.car,previewAngle);$('previewDimensions').textContent=g.car.length.toFixed(2)+' × '+g.car.width.toFixed(2)+' × '+g.car.height.toFixed(2)+' m';$('previewFront').setAttribute('aria-pressed',String(previewAngle===0));$('previewRear').setAttribute('aria-pressed',String(previewAngle===1));$('previewSide').setAttribute('aria-pressed',String(previewAngle===2));}
+let previewAngle=0,previewUltra=false,previewRequest=0;
+function updateVehiclePreview(){
+ if(!$('vehiclePreview').open||!g?.car)return;
+ const car=g.car,angle=previewAngle,ultra=previewUltra&&car.kind==='car',generation=++previewRequest;
+ $('previewUltra').disabled=car.kind!=='car';$('previewUltra').setAttribute('aria-pressed',String(ultra));
+ $('previewDimensions').textContent=car.length.toFixed(2)+' × '+car.width.toFixed(2)+' × '+car.height.toFixed(2)+' m';
+ $('previewFront').setAttribute('aria-pressed',String(angle===0));$('previewRear').setAttribute('aria-pressed',String(angle===1));$('previewSide').setAttribute('aria-pressed',String(angle===2));
+ const paint=()=>{if(generation!==previewRequest||!$('vehiclePreview').open||!preview)return;const count=paintVehiclePreview($('vehiclePreviewCanvas'),car,angle,ultra);$('previewMeshInfo').textContent=count?count.toLocaleString('en-US')+' 三角面':'';};
+ if(ultra){$('previewMeshInfo').textContent='建立精細曲面中…';requestAnimationFrame(()=>setTimeout(paint,0));}else paint();
+}
+$('previewUltra').onclick=()=>{previewUltra=!previewUltra;updateVehiclePreview();};
 $('vehiclePreview').addEventListener('toggle',updateVehiclePreview);
 $('previewFront').onclick=()=>{previewAngle=0;updateVehiclePreview();};
 $('previewRear').onclick=()=>{previewAngle=1;updateVehiclePreview();};
@@ -152,7 +161,7 @@ function tick(now){
 function setQuality(q){quality=q;try{localStorage.setItem('g5-quality',q);}catch{}$('qualitySelect').value=q;view.prefer3D=q!=='compat'&&!!view.gpu;renderScale=1;view.profile=renderProfile(mobile,quality,renderScale);view.resize();invalidate();updateGraphics();}
 $('qualitySelect').onchange=e=>setQuality(e.target.value);
 $('gfxBtn').onclick=()=>setQuality(quality==='compat'?'auto':view.gpu?'compat':'auto');
-function updateGraphics(){const status=view.gpu&&view.prefer3D&&!view.gpu.lost?'WebGL 2 · PBR':'2D 相容模式';$('gfxBtn').textContent=status.startsWith('WebGL')?'3D':'2D';$('rendererInfo').textContent=status+(view.gpuError?' · '+view.gpuError.slice(0,250):'');$('gfxBtn').title=view.gpuError||status;}
+function updateGraphics(){const status=view.gpu&&view.prefer3D&&!view.gpu.lost?(view.profile?.ultra?'WebGL 2 · 超精細玩家車':'WebGL 2 · PBR'):'2D 相容模式';$('gfxBtn').textContent=status.startsWith('WebGL')?'3D':'2D';$('rendererInfo').textContent=status+(view.gpuError?' · '+view.gpuError.slice(0,250):'');$('gfxBtn').title=view.gpuError||status;}
 $('dtmInput').onchange=async e=>{const files=[...e.target.files];if(!files.length)return;let count=0,errors=[];$('dtmStatus').textContent='讀取 DTM…';for(const file of files){try{if(file.size>70000000)throw Error('檔案超過 70 MB，請先裁切至雪隧附近。');addTerrain(parseTerrain(await file.text(),file.name));count++;}catch(err){errors.push(file.name+'：'+err.message);}}$('dtmStatus').textContent=terrainInfo().count+' 幅地形已載入；僅覆蓋區採用實際高程。'+(errors.length?' '+errors.join('；'):'');e.target.value='';invalidate();};
 $('dtmClear').onclick=()=>{clearTerrain();$('dtmStatus').textContent='尚未匯入 DTM；地表使用示意地形。';invalidate();};
 resizeLayout();menu();setQuality(quality);updateGraphics();requestAnimationFrame(tick);

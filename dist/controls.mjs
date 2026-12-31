@@ -8,8 +8,8 @@ export class InputState {
 }
 export function mobileLayout(width,height,coarse=false){return coarse||width<=700||(height<=500&&width>height);}
 export function renderProfile(mobile,mode='auto',scale=1){
- const smooth=mode==='smooth'||mode==='compat';return {scale:smooth?.75:mode==='high'?1.5:mobile?Math.max(.72,Math.min(1.1,scale)):1.6,
-  far:smooth?205:mobile?260:360,detail:smooth?20:mobile?32:48,interval:mobile||smooth?1000/30:1000/60};
+ const smooth=mode==='smooth'||mode==='compat';return {scale:smooth?.75:(mode==='high'||mode==='ultra'&&!mobile)?1.5:mobile?Math.max(.72,Math.min(1.1,scale)):1.6,
+  ultra:mode==='ultra'&&!mobile,far:smooth?205:mobile?260:360,detail:smooth?20:mobile?32:48,interval:mobile||smooth?1000/30:1000/60};
 }
 
 // Presentation state is derived from the completed physics tick, never a pending gear request.

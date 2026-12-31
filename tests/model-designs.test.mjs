@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict';
 import {BRAND_CATALOG,PASSENGER_MODELS,branded} from '../dist/catalog.mjs';
 import {designFor,designKey,vehicleMeshKey,MODEL_DESIGNS} from '../dist/model-designs.mjs';
-import {getVehicleMesh,getTankMesh} from '../dist/vehicle-mesh.mjs';
+import {getVehicleMesh,getTankMesh,vehicleMats} from '../dist/vehicle-mesh.mjs';
 import {meshVertices} from '../dist/webgl-world.mjs';
+import {rasterVehicle} from '../dist/vehicle-raster.mjs';
 import {createGame,VEHICLES,step} from '../dist/engine.mjs';
-const signatures=new Set(),keys=new Set();
-assert.equal(PASSENGER_MODELS.length,6);assert.equal(Object.keys(MODEL_DESIGNS).length,6);
-for(let i=0;i<6;i++){
+const signatures=new Set(),keys=new Set(),profiles={};
+assert.equal(PASSENGER_MODELS.length,7);assert.equal(Object.keys(MODEL_DESIGNS).length,9);
+for(let i=0;i<PASSENGER_MODELS.length;i++){
  const g=createGame('holiday','sedan',{brandIndex:i}),v=g.car,d=designFor(v);assert(d);
- assert.equal(v.length,d.length);assert.equal(v.width,d.width);assert.equal(v.height,d.height);assert.equal(v.wheelbase,d.wheelbase);
+ profiles[v.profile]=(profiles[v.profile]||0)+1;assert.equal(v.length,d.length);assert.equal(v.width,d.width);assert.equal(v.height,d.height);assert.equal(v.wheelbase,d.wheelbase);
  assert.equal(g.player.length,v.length);assert.equal(g.player.width,v.width);
  assert(d.body.length>=12&&d.cabin.length>=10&&d.pillars.length>=4);
  const high=getVehicleMesh(v,true),low=getVehicleMesh(v,false),name=designKey(v);
@@ -16,6 +17,10 @@ for(let i=0;i<6;i++){
  assert(high.faces.length>4300&&high.faces.length<7000&&low.faces.length<high.faces.length*.35,name);
  const hv=meshVertices(high.faces),lv=meshVertices(low.faces);assert(hv.length/39>8500&&hv.length/39<14000&&lv.length/39<3100,name);
  assert(hv.every(Number.isFinite)&&lv.every(Number.isFinite),name);
+ assert(high.faces.every(f=>f.normals.length===f.v.length&&f.normals.every(n=>Math.abs(Math.hypot(...n)-1)<1e-6)),name+' smooth normals');
+ assert(high.faces.some(f=>f.normals.some(n=>Math.hypot(...n.map((v,i)=>v-f.n[i]))>.03)),name+' no interpolated surface normals');
+ const raster=rasterVehicle(low,v,([x,y,z])=>[240+x*38+z*67,145-y*100+z*18,-x*.30+z*.65+y*.24],vehicleMats,{maxDimension:450,maxPixels:90000});
+ assert(raster&&raster.rgba.some((n,j)=>j%4===3&&n===255),name+' raster empty');
  assert(high.faces.some(f=>f.fascia==='front'&&f.mat==='ledWhite'),name);
  assert(high.faces.some(f=>f.fascia==='rear'&&f.mat==='ledRed'),name);
  for(const f of high.faces)for(const [x,y,z] of f.v){assert(Number.isFinite(x+y+z),name);assert(y>=-.01&&y<=v.height+.16,name);assert(Math.abs(z)<=v.length/2+.1,name);assert(Math.abs(x)<=v.width/2+.21,name);}
@@ -27,7 +32,24 @@ for(let i=0;i<6;i++){
  for(let k=0;k<180;k++)step(g,{reverse:true},1/60);assert(g.player.gear==='R'||g.player.braking);
  console.log(name+' '+Math.round(hv.length/39)+' near / '+Math.round(lv.length/39)+' distant triangles');
 }
-assert.equal(keys.size,6);
+assert.equal(keys.size,7);
+assert.deepEqual(profiles,{suv:2,sedan:3,hatch:2});
+for(const key of ['minitruck','van']){
+ const g=createGame('holiday',key),v=g.car,d=designFor(v),hi=getVehicleMesh(v,true),lo=getVehicleMesh(v,false);
+ assert(d&&hi.precision&&hi.triangleCount>8500&&lo.triangleCount<hi.triangleCount*.4);
+ assert.equal(g.player.length,d.length);assert.equal(g.player.width,d.width);
+ assert(hi.faces.some(f=>f.mat===(key==='minitruck'?'bed':'rail')));
+}
+// Ultra resamples the continuous authored curves at ~100k faces, without increasing the normal traffic LOD.
+const ultraCar=createGame('night','sedan',{brandIndex:3}).car,ultra=getVehicleMesh(ultraCar,'ultra');
+assert(ultra.triangleCount>=98000&&ultra.triangleCount<=115000,ultra.triangleCount);
+assert(getVehicleMesh(ultraCar,'ultra')===ultra);assert(getVehicleMesh(ultraCar,true).triangleCount<15000);
+console.log('BMW ultra '+ultra.triangleCount+' triangles; normal traffic unaffected');
+// Explicit visibility regression: reversing submission order cannot make the rear plane cover a nearer triangle.
+const triangle=(depth,mat)=>({mat,n:[0,0,1],v:[[0,0,depth],[12,0,depth],[0,12,depth]]});
+const near=triangle(2,'ledRed'),far=triangle(1,'head'),proj=([x,y,z])=>[x,y,z],options={view:[0,0,1]};
+const a=rasterVehicle({faces:[near,far]},{},proj,vehicleMats,options),b=rasterVehicle({faces:[far,near]},{},proj,vehicleMats,options);
+assert.deepEqual(a.rgba,b.rgba);assert(a.rgba.some((n,i)=>i%4===0&&n===230));
 assert.equal(designFor({brand:'TOYOTA',model:'COROLLA CROSS',profile:'taxi'}),designFor(branded('suv',0)));
 for(const key of ['bus','tank']){const g=createGame('holiday',key);assert.equal(g.player.length,g.car.length);if(key==='tank')assert(getTankMesh(g.car).turret.length>80);}
-console.log('All six individual surfaces, light groups, mesh LOD, cached identity, axle and collision alignment PASS.');
+console.log('All seven individual surfaces, light groups, mesh LOD, cached identity, axle and collision alignment PASS.');

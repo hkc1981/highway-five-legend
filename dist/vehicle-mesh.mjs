@@ -2,8 +2,10 @@ import {roadCenter} from './engine.mjs';
 import {designFor,vehicleMeshKey} from './model-designs.mjs';
 import {modelFascia} from './model-fascia.mjs';
 import {precisionVehicleMesh} from './precision-vehicle.mjs';
+import {assignSurfaceNormals} from './vehicle-surface.mjs';
+import {rasterVehicle,drawRaster} from './vehicle-raster.mjs';
 // Original, cached, multi-LOD detailed 3D vehicle meshes. All dimensions and geometry are game approximations.
-const P=Math.PI,cache=new Map(),clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const P=Math.PI,cache=new Map();let ultraCache=null;const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const PROFILES={
  sedan:{back:.17,roofBack:.34,roofFront:.57,fore:.77,belt:.56,roofWidth:.74,hood:.91,wheel:.23},
  swift:{back:.035,roofBack:.14,roofFront:.62,fore:.82,belt:.57,roofWidth:.82,hood:.84,wheel:.223},
@@ -30,7 +32,7 @@ function builder(){
  return {faces,add,box,ringMesh};
 }
 function wheel(b,x,z,R,w,side,detail,trim,spokeCount){
- const n=detail?32:10,cy=R+.025;
+ const n=detail==='ultra'?64:detail?32:10,cy=R+.025;
  const rings=[],positions=[[-.68,.87],[-.5,1],[.48,1],[.66,.88]];
  for(const [offset,k] of positions){const a=[];for(let j=0;j<n;j++){const t=j*2*P/n;a.push([x+side*offset*w,cy+Math.cos(t)*R*k,z+Math.sin(t)*R*k]);}rings.push(a);}
  for(let k=0;k<rings.length-1;k++)for(let j=0;j<n;j++)b.add([rings[k][j],rings[k][(j+1)%n],rings[k+1][(j+1)%n],rings[k+1][j]],k===1?'tread':'rubber',true);
@@ -233,8 +235,42 @@ function commercialMesh(v,detail){
  }
  return {faces:b.faces,bt:coach?H*.6:.9,R,...(design?{plateFront:(coach?1.55:Math.min(1.40,H*.51))*.40,plateRear:(coach?1.55:Math.min(1.40,H*.51))*.60}:{})};
 }
-// Articulated original fictional armored-vehicle model. Hull and turret have independent transforms.
-function makeTankMesh(v){
+// M1A2T-inspired exterior, based solely on publicly visible proportions and paint.
+// Game dimensions and mechanics are intentionally unchanged; not an engineering model.
+function camouflagePanels(faces,detail){
+ const result=[],eligible=new Set(['paint','paintHi','paintDark','armorTop','armorEdge']);
+ // Low frequency organic Woodland-like shapes defined on each hull/turret's local 3D coordinates.
+ const value=([x,y,z])=>Math.sin(x*2.4+z*1.15+Math.sin(y*3.8+z*.67)*1.8)+.57*Math.sin(z*2.8-x*1.7+y*2.6)+.24*Math.cos(x*5.8+z*2.1);
+ const colour=a=>a>.75?'camoBlack':a<-.62?'camoBrown':'camoGreen';
+ const add=(v,f,mat)=>{if(v.length<3)return;const n=normal(v),l=Math.hypot(...n);if(l<1e-7)return;result.push({...f,v,n:n.map(x=>x/l),mat});};
+ // Clip patch polygons to the camouflage thresholds, creating curved-contour boundaries instead of square tiles.
+ function clip(poly,threshold,above){const out=[];
+  for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],ai=above?a.s>=threshold:a.s<=threshold,bi=above?b.s>=threshold:b.s<=threshold;
+   if(ai)out.push(a);if(ai!==bi){const t=(threshold-a.s)/(b.s-a.s);out.push({p:a.p.map((x,k)=>x+(b.p[k]-x)*t),s:threshold});}
+  }return out;
+ }
+ function tile(v,f){const points=v.map(p=>({p,s:value(p)})),lo=Math.min(...points.map(q=>q.s)),hi=Math.max(...points.map(q=>q.s));
+  if(!detail||hi<-.62||lo>.75||lo>=-.62&&hi<=.75){add(v,f,colour(points.reduce((a,q)=>a+q.s/points.length,0)));return;}
+  add(clip(points,-.62,false).map(q=>q.p),f,'camoBrown');
+  add(clip(clip(points,-.62,true),.75,false).map(q=>q.p),f,'camoGreen');
+  add(clip(points,.75,true).map(q=>q.p),f,'camoBlack');
+ }
+ const distance=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i])),step=detail?.26:.72;
+ for(const f of faces){
+  if(!eligible.has(f.mat)){result.push(f);continue;}
+  const v=f.v;
+  if(v.length===4){const nx=Math.max(1,Math.min(16,Math.ceil(Math.max(distance(v[0],v[1]),distance(v[2],v[3]))/step))),ny=Math.max(1,Math.min(16,Math.ceil(Math.max(distance(v[0],v[3]),distance(v[1],v[2]))/step))),p=(u,t)=>v[0].map((x,k)=>(x*(1-u)+v[1][k]*u)*(1-t)+(v[3][k]*(1-u)+v[2][k]*u)*t);
+   for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)tile([p(i/nx,j/ny),p((i+1)/nx,j/ny),p((i+1)/nx,(j+1)/ny),p(i/nx,(j+1)/ny)],f);
+  }else{
+   const center=v.reduce((a,q)=>a.map((x,i)=>x+q[i]/v.length),[0,0,0]);
+   for(let k=0;k<v.length;k++){const a=v[k],b=v[(k+1)%v.length],n=Math.max(1,Math.min(10,Math.ceil(Math.max(distance(center,a),distance(center,b),distance(a,b))/step))),p=(i,j)=>center.map((x,l)=>x+(a[l]-x)*i/n+(b[l]-x)*j/n);
+    for(let i=0;i<n;i++)for(let j=0;j<n-i;j++){tile([p(i,j),p(i+1,j),p(i,j+1)],f);if(i+j<n-1)tile([p(i+1,j),p(i+1,j+1),p(i,j+1)],f);}
+   }
+  }
+ }
+ return result;
+}
+function makeTankMesh(v,detail=true){
  const b=builder(),t=builder(),B=v.width/2,L=v.length/2,H=v.height;
  const beveled=(owner,sections,mat='paint')=>{
   const rings=sections.map(([z,w,y0,y1])=>[[-w*.78,y0,z],[w*.78,y0,z],[w,y0+.17,z],[w,y1-.14,z],[w*.78,y1,z],[-w*.78,y1,z],[-w,y1-.14,z],[-w,y0+.17,z]]);
@@ -279,13 +315,19 @@ function makeTankMesh(v){
    cylinderX(b,outside+side*.014,outside+side*.03,.55,z,r*.48,'hubDark',12);
    cylinderX(b,outside+side*.031,outside+side*.052,.55,z,r*.22,'hub',10);
   }
-  for(let j=0;j<6;j++){
-   const z=-L+.57+j*(L*2-1.14)/6,zz=z+(L*2-1.14)/6-.025;
-   b.box(lo-.015,hi+.015,.91,1.18,z,zz,'armorDark','armorEdge');
-   b.box(outside-.019,outside+.019,.965,1.14,z+.04,zz-.04,'paintDark','armorEdge');
+  for(let j=0;j<7;j++){
+   const z=-L+.44+j*(L*2-.88)/7,zz=z+(L*2-.88)/7-.025,lower=j<3?.86:.74;
+   b.box(lo-.025,hi+.034,lower,1.28,z,zz,'paint','armorEdge');
+   b.box(outside-.020,outside+.034,lower+.04,1.23,z+.032,zz-.032,'paint','armorEdge');
+   for(const zz2 of [z+.08,zz-.08])b.box(outside-.025,outside+.04,1.16,1.20,zz2-.022,zz2+.022,'armorDark');
   }
  }
- beveled(b,[[-L,.72*B,.43,.94],[-L+.4,B*.96,.42,1.31],[-L+1.0,B*.99,.43,1.40],[L-.95,B*.98,.47,1.40],[L-.34,B*.87,.42,1.09],[L,.74*B,.40,.76]]);
+ beveled(b,[[-L,.83*B,.43,1.10],[-L+.34,B*.98,.42,1.38],[-L+1.0,B*.99,.43,1.42],[L-1.04,B*.99,.47,1.40],[L-.43,B*.94,.40,1.08],[L,.89*B,.39,.76]]);
+ // Broad sloped glacis and full-width front bumper, shaded as distinct flat armored surfaces.
+ b.add([[-B*.85,.79,L],[B*.85,.79,L],[B*.93,1.39,L-1.02],[-B*.93,1.39,L-1.02]],'paint',true);
+ b.box(-B*.79,B*.79,.49,.78,L-.045,L+.035,'paint','armorEdge');
+ for(const sign of [-1,1]){const x=sign*B*.64;b.box(x-.09,x+.09,.54,.74,L+.035,L+.075,'armorDark');b.box(x-.045,x+.045,.58,.70,L+.076,L+.091,'armorEdge');}
+
  // Rear deck panels, vents, fittings and layered armored plates.
  for(const side of [-1,1]){
   const x=side*.63;
@@ -298,7 +340,15 @@ function makeTankMesh(v){
   for(let j=0;j<3;j++)b.box(x-.18,x+.18,1.38,1.435,L-1.6+j*.22,L-1.45+j*.22,'armorEdge');
  }
  cylinderY(b,0,.08,1.39,1.52,B*.76,'turretRing',24);
- beveled(t,[[-1.42,B*.61,1.51,2.14],[-1.12,B*.86,1.50,2.34],[-.35,B*.91,1.50,2.36],[.63,B*.87,1.50,2.31],[1.22,B*.60,1.55,2.12]]);
+ // The silhouette is a broad rectangular rear bustle with an angled pair of forward cheeks.
+ const outline=[[-B*.89,-1.56],[B*.89,-1.56],[B*.99,-1.17],[B*.99,.59],[B*.79,1.12],[B*.19,1.39],[-B*.19,1.39],[-B*.79,1.12],[-B*.99,.59],[-B*.99,-1.17]];
+ const lower=outline.map(([x,z])=>[x,1.54,z]),ridge=outline.map(([x,z])=>[x*1.005,1.78,z+.02]),top=outline.map(([x,z])=>[x*.91,2.34,z*.88]);
+ for(let i=0;i<outline.length;i++){const j=(i+1)%outline.length;t.add([lower[i],lower[j],ridge[j],ridge[i]],'paintDark',true);t.add([ridge[i],ridge[j],top[j],top[i]],'paint',true);}
+ t.add(top,'paintHi',true);t.add(lower,'armorDark',true);
+ // Visual facets on the angled front cheeks and prominent optical housings.
+ for(const sign of [-1,1]){t.add([[sign*B*.22,1.69,1.37],[sign*B*.80,1.69,1.12],[sign*B*.71,2.28,.99],[sign*B*.25,2.28,1.23]],'paint',true);
+  t.box(sign*.68-.16,sign*.68+.16,2.25,2.46,.31,.65,'armorDark','armorTop');t.box(sign*.68-.108,sign*.68+.108,2.29,2.43,.65,.683,'optic');}
+
  for(const side of[-1,1]){
   const x=side*.59;
   cylinderY(t,x,-.34,2.35,2.43,.32,'armorEdge',18);cylinderY(t,x,-.34,2.43,2.47,.25,'paintHi',18);
@@ -315,7 +365,12 @@ function makeTankMesh(v){
   b.box(x-.21,x+.21,.89,1.12,-L-.07,-L+.01,'armorDark','armorEdge');
   b.box(x-.15,x+.15,.94,1.08,-L-.08,-L-.06,'vent');
  }
+ t.box(-B*.85,B*.85,1.68,1.76,-1.85,-1.45,'armorDark');
+ for(let k=0;k<11;k++){const x=-B*.82+k*B*1.64/10;t.box(x-.020,x+.020,1.76,2.12,-1.88,-1.835,'armorEdge');}
+ for(const y of [1.79,2.10])t.box(-B*.89,B*.89,y,y+.046,-1.88,-1.827,'armorDark','armorEdge');
+ for(const sign of [-1,1]){const x=sign*B*.86;t.box(x-.023,x+.023,1.76,2.13,-1.87,-1.33,'armorEdge');}
  t.box(-.18,.18,1.80,2.13,-1.54,-1.41,'armorEdge','paintHi');
+
  for(let j=0;j<7;j++)b.box(-.47+j*.14,-.42+j*.14,1.02,1.12,-L+.10,-L+.31,'armorDark','armorEdge');
  // Stylized rotating barrel with segmented silhouette, no real-world weapon specifications.
  t.box(-.27,.27,1.83,2.17,1.02,1.31,'armorDark','armorEdge');
@@ -325,9 +380,9 @@ function makeTankMesh(v){
  cylinderZ(t,2.79,3.25,0,2.03,.115,.112,'barrel',20,'muzzle');
  // Muzzle ring, dark center and distinct top/side shading.
  cylinderZ(t,3.16,3.27,0,2.03,.137,.137,'barrelBand',20,'muzzle');
- return {faces:b.faces,turret:t.faces,bt:1.4};
+ return {faces:camouflagePanels(b.faces,detail),turret:camouflagePanels(t.faces,detail),bt:1.4,reference:'M1A2T'};
 }
-export function getTankMesh(v){const key='tank:'+v.width+':'+v.length+':'+v.height;if(!cache.has(key))cache.set(key,makeTankMesh(v));return cache.get(key);}
+export function getTankMesh(v,detail=true){const key='tank:'+v.width+':'+v.length+':'+v.height+':'+detail;if(!cache.has(key))cache.set(key,makeTankMesh(v,detail));return cache.get(key);}
 // Impact deformation and rotation share the same projection for vehicles, wheels, lamps and badges.
 export function transformVehicle(v,x,y,z){
  const L=v.length/2,B=v.width/2,H=v.height||1.5;
@@ -341,7 +396,7 @@ export function transformVehicle(v,x,y,z){
  return [x,Math.max(.025,y)+(v.groundY||0)+(v.airY||0),z];
 }
 export function drawTankMesh(renderer,v,project,cs,front,night){
- const c=renderer.ctx,mesh=getTankMesh(v),angle=v.turretAngle||0,co=Math.cos(angle),si=Math.sin(angle),dir=front?-1:1,rendered=[];
+ const c=renderer.ctx,mesh=getTankMesh(v,renderer.previewVehicle||v.id===-1||Math.abs(v.s-cs)<35),angle=v.turretAngle||0,co=Math.cos(angle),si=Math.sin(angle),dir=front?-1:1,rendered=[];
  const faceList=[[mesh.faces,false],[mesh.turret,true]];
  for(const [faces,rotating] of faceList)for(const face of faces){
   const vs=face.v.map(([x,y,z])=>rotating?[x*co+z*si,y,z*co-x*si]:[x,y,z]);
@@ -354,12 +409,17 @@ export function drawTankMesh(renderer,v,project,cs,front,night){
 }
 export function getVehicleMesh(v,detail){
  const key=vehicleMeshKey(v,detail);
- if(!cache.has(key)){const model=designFor(v),m=model&&v.kind==='car'?precisionVehicleMesh(v,model,detail,builder(),wheel):v.kind==='bus'||v.kind==='truck'||v.truck?commercialMesh(v,detail):carMesh(v,detail);
+ if(detail==='ultra'&&ultraCache?.key===key)return ultraCache.mesh;
+ const ultra=detail==='ultra'&&!!designFor(v)&&v.kind==='car';
+ if(ultra||!cache.has(key)){const model=designFor(v),m=model&&v.kind==='car'?precisionVehicleMesh(v,model,detail,builder(),wheel):v.kind==='bus'||v.kind==='truck'||v.truck?commercialMesh(v,detail):carMesh(v,detail);
   if(v.emergency){const b=builder(),B=v.width/2,H=v.height,L=v.length/2,police=v.emergency==='police',stripe=police?'rescueBlue':v.emergency==='ambulance'?'rescueRed':'rescueWhite';b.box(-B*.59,B*.59,H-.02,H+.055,-.21,.16,'lampHousing');b.box(-B*.61,-.035,H+.055,H+.16,-.2,.15,'rescueRed');b.box(.035,B*.61,H+.055,H+.16,-.2,.15,police?'rescueBlue':'rescueRed');for(const sign of [-1,1]){const x=sign*B;b.box(x-.015,x+.015,H*.41,H*.48,-L*.56,L*.58,stripe);const z=sign*L;b.box(-B*.66,B*.66,H*.39,H*.46,z-.022,z+.022,stripe);}m.faces.push(...b.faces);}
+  if(m.precision)assignSurfaceNormals(m.faces);
+  m.triangleCount=m.faces.reduce((n,f)=>n+f.v.length-2,0);
+  if(ultra){ultraCache={key,mesh:m};return m;}
   cache.set(key,m);if(cache.size>250)cache.delete(cache.keys().next().value);}
  return cache.get(key);
 }
-export const vehicleMats={rescueRed:[198,28,42],rescueBlue:[32,85,187],rescueWhite:[237,228,192],treadGroove:[13,17,19],panelGap:[41,45,45],diffuser:[25,30,29],sensor:[95,100,96],exhaust:[17,21,21],lensSilver:[155,166,162],lensRib:[111,34,33],coachBlue:[38,121,183],coachSky:[90,190,224],coachDeep:[17,66,133],coachWhite:[226,242,247],armorDark:[55,61,49],armorTop:[126,136,105],armorEdge:[92,101,76],track:[43,47,43],trackLink:[80,85,74],trackRidge:[113,120,103],hub:[93,102,78],hubDark:[48,54,44],optic:[44,74,77],vent:[32,41,36],turretRing:[34,42,34],barrel:[91,101,77],barrelBand:[116,125,99],muzzle:[31,37,30],rubber:[21,24,27],tread:[31,35,39],underbody:[21,26,29],rim:[174,186,193],rimDark:[43,50,58],brakeDisc:[99,105,108],chrome:[195,207,212],chromeDark:[90,105,112],glass:[40,54,56],glassReflect:[96,128,141],glassRoof:[20,33,37],pillar:[22,34,41],mirror:[121,151,167],seam:[49,60,66],black:[21,27,32],bumper:[42,49,54],grille:[23,30,35],grilleSlat:[90,104,112],lampHousing:[40,49,54],plateFrame:[51,60,62],plate:[224,232,221],taxiSign:[250,225,127],taxiTop:[253,229,137],bed:[35,43,46],cargo:[195,203,206],cargoLine:[126,141,147],rail:[79,92,99],reflector:[147,32,31]};
+export const vehicleMats={camoGreen:[82,100,68],camoBrown:[105,76,56],camoBlack:[43,51,44],rescueRed:[198,28,42],rescueBlue:[32,85,187],rescueWhite:[237,228,192],treadGroove:[13,17,19],panelGap:[41,45,45],diffuser:[25,30,29],sensor:[95,100,96],exhaust:[17,21,21],lensSilver:[155,166,162],lensRib:[111,34,33],coachBlue:[38,121,183],coachSky:[90,190,224],coachDeep:[17,66,133],coachWhite:[226,242,247],armorDark:[55,61,49],armorTop:[126,136,105],armorEdge:[92,101,76],track:[43,47,43],trackLink:[80,85,74],trackRidge:[113,120,103],hub:[93,102,78],hubDark:[48,54,44],optic:[44,74,77],vent:[32,41,36],turretRing:[34,42,34],barrel:[91,101,77],barrelBand:[116,125,99],muzzle:[31,37,30],rubber:[21,24,27],tread:[31,35,39],underbody:[21,26,29],rim:[174,186,193],rimDark:[43,50,58],brakeDisc:[99,105,108],chrome:[195,207,212],chromeDark:[90,105,112],glass:[40,54,56],glassReflect:[96,128,141],glassRoof:[20,33,37],pillar:[22,34,41],mirror:[121,151,167],seam:[49,60,66],black:[21,27,32],bumper:[42,49,54],grille:[23,30,35],grilleSlat:[90,104,112],lampHousing:[40,49,54],plateFrame:[51,60,62],plate:[224,232,221],taxiSign:[250,225,127],taxiTop:[253,229,137],bed:[35,43,46],cargo:[195,203,206],cargoLine:[126,141,147],rail:[79,92,99],reflector:[147,32,31]};
 function rgb(a){return 'rgb('+a.map(x=>Math.round(clamp(x,0,255))).join(',')+')';}
 function hex(a){const t=parseInt((a||'#b7c0c9').slice(1),16);return [t>>16&255,t>>8&255,t&255];}
 function surface(mat,n,v,night,inside=false,power=1){
@@ -393,8 +453,18 @@ function surface(mat,n,v,night,inside=false,power=1){
 }
 const area=pts=>pts.reduce((sum,p,i)=>{const q=pts[(i+1)%pts.length];return sum+p[0]*q[1]-q[0]*p[1]},0);
 export function drawMesh(renderer,v,project,cs,front,night){
- const c=renderer.ctx,direction=front?-1:1,D=Math.abs(v.s-cs),detail=D<(renderer.profile?.detail||48)*((designFor(v)?.body&&!renderer.previewVehicle) ? .58 : 1)||v.id===-1,mesh=getVehicleMesh(v,detail),projected=[],vertexCache=new Map(),P=(x,y,z)=>{const a=transformVehicle(v,x,y,z);return project(v.x+a[0],a[1],v.s+a[2]);};
- for(const face of mesh.faces){
+ const c=renderer.ctx,direction=front?-1:1,D=Math.abs(v.s-cs),detail=renderer.previewVehicle&&renderer.previewUltra&&designFor(v)?'ultra':D<(renderer.profile?.detail||48)*((designFor(v)?.body&&!renderer.previewVehicle) ? .58 : 1)||v.id===-1,mesh=getVehicleMesh(v,detail),projected=[],vertexCache=new Map(),P=(x,y,z)=>{const a=transformVehicle(v,x,y,z);return project(v.x+a[0],a[1],v.s+a[2]);};
+ // The depth-buffer path is restricted to the showroom and the nearest large player vehicle.
+ // Distant traffic uses cached low-LOD polygon meshes, keeping mobile cost bounded.
+ let raster=false;
+ if(mesh.precision&&!v.burnt&&(renderer.previewVehicle||v.id===-1)&&typeof document!=='undefined'){
+  const view=renderer.previewView||[clamp(-v.x*.10,-.48,.48),.25,front?1:-1];
+  const pv=p=>{const a=transformVehicle(v,...p),q=project(v.x+a[0],a[1],v.s+a[2]);if(!q)return null;const depth=project.depth?project.depth(v.x+a[0],v.s+a[2],a[1]):(v.s+a[2]-cs)*direction;return [q[0],q[1],renderer.previewVehicle?-depth:1/Math.max(.15,depth)];};
+  const rasterMesh=renderer.previewVehicle||renderer.scenePreview&&!renderer.mobile?mesh:getVehicleMesh(v,false);
+  const result=rasterVehicle(rasterMesh,v,pv,vehicleMats,{view,indoor:!!renderer.sceneInside,power:renderer.scenePower??1,viewport:[renderer.w,renderer.h||renderer.ctx.canvas.height],maxDimension:renderer.previewVehicle?800:renderer.mobile?305:430,maxPixels:renderer.previewVehicle?260000:renderer.mobile?48000:85000});
+  raster=drawRaster(c,result);
+ }
+ if(!raster)for(const face of mesh.faces){
   if(face.fascia&&face.fascia!==(front?'front':'rear'))continue;
   let points=face.v.map(p=>{if(!vertexCache.has(p))vertexCache.set(p,P(...p));return vertexCache.get(p);});if(points.some(p=>!p)&&project.clipWorld){const q=project.clipWorld(face.v.map(p=>{const [x,y,z]=transformVehicle(v,...p);return [roadCenter(v.s+z)+v.x+x,y,v.s+z];}));if(q)points=q.points;}if(points.some(p=>!p))continue;
   const a=area(points);if(Math.abs(a)<.22||!face.two&&a<0)continue;
@@ -409,8 +479,8 @@ export function drawMesh(renderer,v,project,cs,front,night){
   c.fillStyle=color;c.fill();c.strokeStyle=color;c.lineWidth=mesh.precision?.65:.42;c.lineJoin='round';c.stroke();
  };
  c.save();
- for(const item of projected){const {face,points}=item,colour=surface(face.mat,face.n,v,night,renderer.sceneInside,renderer.scenePower);
-  if(detail&&['paint','paintHi','glass','glassRoof'].includes(face.mat)&&y1-y0>8){
+ for(const item of projected){const {face,points}=item,colour=surface(face.mat,face.shadingNormal||face.n,v,night,renderer.sceneInside,renderer.scenePower);
+  if(!mesh.precision&&detail&&['paint','paintHi','glass','glassRoof'].includes(face.mat)&&y1-y0>8){
    const key=face.mat+colour;
    if(!gradients.has(key)){const a=colour.match(/\d+/g)?.slice(0,3).map(Number);if(a&&a.length===3){
     const grad=c.createLinearGradient(0,y0,0,y1),glass=face.mat.startsWith('glass');

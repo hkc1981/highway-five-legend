@@ -6,6 +6,7 @@ export default {
  // t, center top height, roof half-width, lower glass width
  cabin:[[.032,.61,.734,.855],[.065,.705,.777,.88],[.116,.89,.767,.887],[.185,.982,.735,.879],[.265,1,.716,.869],[.43,.996,.719,.87],[.54,.979,.727,.878],[.606,.945,.746,.888],[.663,.849,.777,.886],[.726,.720,.815,.882],[.765,.610,.838,.861]],
  roof:[.185,.606],pillars:[[.112,.043],[.263,.022],[.463,.021],[.623,.023],[.729,.029]],clad:.215,sill:.165,edge:.027,roofRails:true,glassRoof:false,rearSpoiler:.078,
+ doorSeams:[.265,.463,.691],badgeFront:.52,sideLamps:[{end:'front',p:[[.87,.54],[.973,.516],[.991,.491],[.936,.505]],mat:'head'},{end:'rear',p:[[.009,.515],[.084,.563],[.114,.552],[.073,.509]],mat:'tail'}],
  fascia(f){
   // Facelift: high diamond/honeycomb painted surround, dark lower opening, angled bi-beam headlamps.
   f.grille([[-.57,.315],[.57,.315],[.75,.471],[.55,.511],[-.55,.511],[-.75,.471]],'paint','hex',10);
