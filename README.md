@@ -1,5 +1,5 @@
 # 雪隧傳說 / Xueshan Tunnel Legend
-Alpha 1.5 — an original playable browser driving experience, created independently of the reference game.
+Alpha 1.6 — an original playable browser driving experience, created independently of the reference game.
 
 ## Experience goal
 Experience familiar stop-and-go traffic on a condensed northbound Snow Mountain Tunnel journey, without encouraging risky driving.
@@ -103,3 +103,8 @@ Vehicle-body collisions use three original generated Foley samples (light bumper
 - Tank view tracks the independent turret through a complete 360° turn. Chase/first-person cameras share the projectile direction and perspective; the rear-look override is temporary. A clipped perspective road renderer preserves arbitrary headings in Canvas compatibility mode.
 - Vehicle blasts create a shockwave, flying debris, flame, dark smoke and persistent burnt collision bodies, not graphic human injury effects. Dynamic incidents dispatch response vehicles. Direct witnesses brake or yield, allow extra space, return to their cars and spread fear to other nearby drivers; fear decays over time and influences safe avoidance.
 - Regression: `node tests/turret-pedestrian-panic.test.mjs`.
+
+### Alpha 1.6 — simplified mobile driving pedals
+- The right-hand controls are 倒退 (left) and 油門 (right); an opposite pedal brakes in the current direction until velocity is zero, then starts movement in the requested direction. Holding both is brake-only, cancels ACC, and does not change direction.
+- Manual D/R controls are hidden and disabled on the mobile layout. The HUD shows 前進/倒退/煞車/停車 and the pedals describe the active action. The camera follows actual direction while using the pedals, even after a manual rear-view override; a deliberate tank turret rotation can temporarily aim independently.
+- Desktop full-size keyboard/manual gear behavior is preserved. Independent pointer sources allow both pedals or steering and pedals to be held. Mobile keyboard accelerator/brake keys also behave as directional pedals.

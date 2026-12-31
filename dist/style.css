@@ -190,3 +190,17 @@
 .event-history{margin:12px 0;color:#dce9e7;font-size:13px}.event-history summary{cursor:pointer;font-weight:700;padding:7px 0}.event-history ul{list-style:none;margin:0;padding:0;max-height:155px;overflow:auto}.event-history li{border-bottom:1px solid #6c8b8b35;padding:6px 0;font-size:12px;line-height:1.35}
 @media(pointer:coarse),(max-width:700px){.incident-strip{top:calc(140px + var(--safe-top));left:calc(8px + var(--safe-left));transform:none;max-width:calc(100% - 145px - var(--safe-left) - var(--safe-right));align-items:flex-start;flex-direction:column;gap:2px;padding:5px 7px}.incident-strip strong{font-size:11px;white-space:normal}.incident-strip small{font-size:10px;white-space:normal}.has-incidents .toast,.has-incidents .gap-alert{top:calc(202px + var(--safe-top))}}
 @media(max-height:500px) and (orientation:landscape){.incident-strip{top:calc(84px + var(--safe-top));left:calc(8px + var(--safe-left));transform:none;max-width:31%;flex-direction:column;align-items:flex-start;padding:5px 7px;gap:2px}.incident-strip strong{font-size:11px}.incident-strip small{font-size:10px}.has-incidents .toast,.has-incidents .gap-alert{top:calc(96px + var(--safe-top))}}
+
+/* Alpha 1.6: no manual gear UI on touch layout; two balanced, readable pedals. */
+#app.mobile-layout .gear-panel,#app.mobile-layout #vehicleGear{display:none!important}
+#app.mobile-layout .mobile-gear{display:inline-flex;align-items:center;justify-content:center}
+#app.mobile-layout .pedal-pair{gap:7px}
+#app.mobile-layout .pedal-pair button{width:clamp(58px,19vw,82px);height:70px;gap:4px;line-height:1.12}
+#app.mobile-layout .pedal-pair button b{font-size:17px;letter-spacing:.035em}
+#app.mobile-layout .pedal-pair button small{font-size:11px;font-weight:650;color:#c9e7d2}
+#app.mobile-layout .pedal-pair .reverse-pedal small{color:#ffd4ce}
+#app.mobile-layout .pedal-pair button.held small{color:#143e2a}
+#app.mobile-layout .pedal-pair.is-braking button.held{background:#f0ad86;color:#352014;border-color:#ffe0b9}
+#app.mobile-layout .pedal-pair.is-braking button.held small{color:#582d16}
+@media(max-width:350px) and (orientation:portrait){#app.mobile-layout .pedal-pair button{width:calc((100vw - 50px)/4);height:58px}}
+@media(max-height:500px) and (orientation:landscape){#app.mobile-layout .pedal-pair button{width:76px;height:65px}}

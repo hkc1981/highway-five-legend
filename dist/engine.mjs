@@ -268,7 +268,8 @@ export function step(g,input,dt){
  const p=g.player;g.time+=dt;g.hitCooldown=Math.max(0,g.hitCooldown-dt);g.nt=Math.max(0,g.nt-dt);
  streamTraffic(g,dt);updateFear(g,dt);updateTrafficWorld(g,dt);
  if(g.cars.some(c=>c.burnt))g.cars=g.cars.filter(c=>!c.burnt||c.incidentId||g.time<c.burnUntil);
- if(g.vehicle==='tank'){const turn=(input.turretRight?1:0)-(input.turretLeft?1:0);if(turn)g.rearView=false;p.turretAngle=((p.turretAngle||0)+turn*1.55*dt+Math.PI*2)%(Math.PI*2);}
+ const turretTurn=g.vehicle==='tank'?((input.turretRight?1:0)-(input.turretLeft?1:0)):0;
+ if(g.vehicle==='tank'){if(turretTurn)g.rearView=false;p.turretAngle=((p.turretAngle||0)+turretTurn*1.55*dt+Math.PI*2)%(Math.PI*2);}
  const walkers=g.cars.filter(c=>c.driverOutside),live=g.world?.enabled,leaders=[[],[]];for(const c of g.cars){leaders[c.lane].push(c);if(live&&c.laneTarget!=null&&Math.abs(c.x-LANES[c.laneTarget])<c.width/2+1.1)leaders[c.laneTarget].push(c);}
  for(const list of leaders)list.sort((a,b)=>a.s-b.s);
  const next=new Map();
@@ -312,16 +313,23 @@ export function step(g,input,dt){
  // Smooth longitudinal control, and optional ACC.
  const wet=g.scenario==='rain'?.83:1;
  let gas=input.gas?1:0,brake=input.brake?1:0;
- // Touch pedals request a direction, unlike the manual desktop D/R selector.
- // An opposite pedal first brakes in the current gear, then shifts at zero.
- if(input.forward||input.reverse){
-  const wanted=input.reverse?'R':'D';
-  if(input.reverse)p.acc=false;
-  if(input.brake||input.forward&&input.reverse||wanted!==p.gear&&p.v>0){gas=0;brake=1;p.acc=false;}
-  else{
-   if(wanted!==p.gear){p.gear=wanted;p.v=0;p.acc=false;p.latV=0;g.rearView=wanted==='R';g.notification=wanted==='R'?'R 倒車':'D 前進';g.nt=.8;}
+ // Directional mobile controls are independent of the desktop gear selector.
+ // Until fully stopped, preserve the current direction even if the opposite pedal is held.
+ const forward=!!input.forward,reverse=!!input.reverse;
+ if(forward||reverse){
+  const both=forward&&reverse,wanted=reverse?'R':'D';
+  if(reverse||both||input.brake)p.acc=false;
+  if(both||input.brake||(wanted!==p.gear&&p.v>0)){
+   gas=0;brake=1;p.acc=false;
+  }else{
+   if(wanted!==p.gear){p.gear=wanted;p.v=0;p.acc=false;p.latV=0;
+    g.notification=wanted==='R'?'倒退':'前進';g.nt=.8;}
    gas=1;brake=0;
   }
+  // Auto-camera follows actual motion, not the requested direction while braking.
+  // A deliberate turret rotation can temporarily override the rear view for aiming.
+  // Resuming pedal-only driving restores the direction-appropriate view.
+  if(!turretTurn)g.rearView=p.gear==='R';
  }
  const ahead=nearestAhead(g);
  if(p.gear!=='R'&&p.acc&&!brake&&!gas){
