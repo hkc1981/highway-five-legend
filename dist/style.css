@@ -204,3 +204,5 @@
 #app.mobile-layout .pedal-pair.is-braking button.held small{color:#582d16}
 @media(max-width:350px) and (orientation:portrait){#app.mobile-layout .pedal-pair button{width:calc((100vw - 50px)/4);height:58px}}
 @media(max-height:500px) and (orientation:landscape){#app.mobile-layout .pedal-pair button{width:76px;height:65px}}
+
+.vehicle-preview{margin:8px 0;border:1px solid #42606d;border-radius:8px;padding:6px 7px;color:#d5e5e9;background:#11252d90}.vehicle-preview summary{cursor:pointer;font-size:12px;font-weight:650;min-height:22px;line-height:22px}.vehicle-preview canvas{display:block;width:100%;height:auto;border-radius:5px;margin-top:6px}.preview-actions{display:flex;align-items:center;gap:6px;margin-top:5px}.preview-actions button{border:1px solid #52717c;border-radius:5px;color:#ddf0f1;background:#1d3542;padding:7px 11px;font-size:12px}.preview-actions button[aria-pressed=true]{background:#4a7a75;color:#fff}.preview-actions small{margin-left:auto;color:#a4c2cb;font-size:11px;font-variant-numeric:tabular-nums}.vehicle-preview:not([open]) canvas{display:none}

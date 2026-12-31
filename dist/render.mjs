@@ -119,7 +119,7 @@ export class Renderer {
   c.save();c.textAlign='center';c.textBaseline='middle';
   if(badge){c.font='700 '+clamp(ww*(commercial?.07:.045),4,15)+'px system-ui';c.fillStyle='#e6e7e0';c.fillText(v.operator||v.brand||'G5',badge[0],badge[1],ww*.84);}
   if(!front&&ww>58&&v.model){const p=P(0,by-.09,end);if(p){c.font='650 '+clamp(ww*.029,4,10)+'px system-ui';c.fillStyle='#e3e4dc';c.fillText(v.model,p[0],p[1],ww*.48);}}
-  const plateY=commercial?.695:mesh.bt*(front?.88*.40:.87*.60)+.014,p=P(0,plateY,end);
+  const plateY=(front?mesh.plateFront:mesh.plateRear)!=null?(front?mesh.plateFront:mesh.plateRear)+.014:commercial?.695:mesh.bt*(front?.88*.40:.87*.60)+.014,p=P(0,plateY,end);
   if(p&&ww>44){const a=P(-.24,plateY,end),b=P(.24,plateY,end),pw=a&&b?Math.abs(a[0]-b[0]):0;c.font='700 '+clamp(pw*.26,5,14)+'px monospace';c.fillStyle='#26332f';c.fillText('G5-'+String(Math.abs(v.id??7)%1000).padStart(3,'0'),p[0],p[1],Math.max(4,pw));}
   c.restore();
  }

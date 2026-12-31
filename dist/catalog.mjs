@@ -1,4 +1,5 @@
-// Real-world names used as ordinary text badges on original, category-inspired game models.
+import {designFor} from './model-designs.mjs';
+// Real-world vehicle names; original reference-informed, model-specific geometry.
 // Colors are game approximations, not manufacturer paint-code matches.
 export const COLORS=[
  ['珍珠白','#ecece5'],['冰川銀','#b6c1cb'],['石墨灰','#626c74'],['曜石黑','#262c32'],
@@ -27,5 +28,7 @@ export function catalogFor(profile){return BRAND_CATALOG[profile]||BRAND_CATALOG
 export function branded(profile,index,colorIndex){
  const list=catalogFor(profile),b=list[((index%list.length)+list.length)%list.length];
  const i=Number.isInteger(colorIndex)?colorIndex:b.colors[Math.abs(index*7+3)%b.colors.length];
- const variant=[...b.brand+b.model].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,0)%9;return {...b,...(b.brand==='SUZUKI'&&b.model==='SWIFT'?{profile:'swift',length:3.86,width:1.74,height:1.50}:{}),variant,color:COLORS[i]?.[1]||COLORS[b.colors[0]][1],colorIndex:i};
+ const variant=[...b.brand+b.model].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,0)%9,design=designFor({...b,profile});
+ const dimensions=design?{length:design.length,width:design.width,height:design.height,wheelbase:design.wheelbase,...(profile==='taxi'?{}:{profile:design.profile})}:{};
+ return {...b,...dimensions,variant,color:COLORS[i]?.[1]||COLORS[b.colors[0]][1],colorIndex:i};
 }

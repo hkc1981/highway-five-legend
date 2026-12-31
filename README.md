@@ -1,5 +1,5 @@
 # 雪隧傳說 / Xueshan Tunnel Legend
-Alpha 1.6 — an original playable browser driving experience, created independently of the reference game.
+Alpha 1.7 — an original playable browser driving experience, created independently of the reference game.
 
 ## Experience goal
 Experience familiar stop-and-go traffic on a condensed northbound Snow Mountain Tunnel journey, without encouraging risky driving.
@@ -108,3 +108,9 @@ Vehicle-body collisions use three original generated Foley samples (light bumper
 - The right-hand controls are 倒退 (left) and 油門 (right); an opposite pedal brakes in the current direction until velocity is zero, then starts movement in the requested direction. Holding both is brake-only, cancels ACC, and does not change direction.
 - Manual D/R controls are hidden and disabled on the mobile layout. The HUD shows 前進/倒退/煞車/停車 and the pedals describe the active action. The camera follows actual direction while using the pedals, even after a manual rear-view override; a deliberate tank turret rotation can temporarily aim independently.
 - Desktop full-size keyboard/manual gear behavior is preserved. Independent pointer sources allow both pedals or steering and pedals to be held. Mobile keyboard accelerator/brake keys also behave as directional pedals.
+
+### Alpha 1.7 — model-specific vehicle reconstruction
+- 50 road vehicle designs use individual manufacturer-reference-inspired dimensional envelopes, axle positions, body contours and separate headlight, tail light and grille meshes instead of shared hashed category shapes. Taxi and Swift duplicates share the matching underlying model; Mazda3 sedan and hatchback are separate. The fictional tank is retained.
+- Physical collision length/width use the chosen vehicle dimensions. Canvas and WebGL share model identity in their LOD caches. Representative model years/markets, approximated commercial bodywork and original procedural mesh limitations remain; see [VEHICLE_REFERENCES.md](VEHICLE_REFERENCES.md).
+- Expand the 3D 車款預覽 section in the selector to view the same model from front and rear and see its representative dimensions. The preview renders only on demand.
+- Regression: node tests/model-designs.test.mjs verifies all 50 independent road designs, dimensions, meshes, LODs and collision envelopes.

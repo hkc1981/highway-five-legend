@@ -4,7 +4,7 @@
 
 原創瀏覽器遊戲，以台灣國道五號、雪山隧道北返車流為靈感。重點是好玩、可信的交通行為、真實感、多樣性，以及手機也能順暢操作；不是複製其他遊戲，也不是駕訓或交通工程模擬器。
 
-- 當前版本：**Alpha 1.6**（2026-12-31，手機雙踏板操作更新）。
+- 當前版本：**Alpha 1.7**（2026-12-31，50 款道路車型專屬外觀）。
 - 線上遊戲：<https://highway-five-legend-kc.cuppedcarnation256.chatgpt.site/>
 - Alpha 1.5 原始碼基準：`8d8116eb815f6dc3ec129be83ad6ba313f5b6099`（原 Sites Git repo）；GitHub 移植後的 commit ID 可能不同。
 - 協作 Repo：<https://github.com/hkc1981/highway-five-legend>，主支 `main`。
@@ -39,7 +39,10 @@ python -m http.server 4173 --directory dist
 | `dist/turret-road.mjs` | 2D 模式任意砲塔角度的道路/地形；共享 WebGL 世界 mesh，使用原創植被/材質 |
 | `dist/road-scene.mjs` | 一般 Canvas 路景、山景、植被、隧道細節與程序材質 |
 | `dist/vehicle-mesh.mjs` | 程序建模、車燈、輪胎、玻璃、客運與可旋轉砲塔、LOD、車損形變 |
-| `dist/catalog.mjs` | 品牌、車型、顏色；新增車型須同步 VEHICLES、TRAFFIC_MODELS、mesh |
+| `dist/catalog.mjs` | 品牌、車型、顏色、模型尺寸與物理外框 |
+| `dist/model-designs.mjs`, `model-fascia.mjs` | 50 個道路車款專屬比例、軸距、輪廓與原創前後燈／護罩；不得回退為 trim/variant 共用車體 |
+| `dist/vehicle-preview.mjs` | 選單按需渲染實際車頭／車尾 3D 預覽 |
+| `VEHICLE_REFERENCES.md` | 原廠參考連結、代表性尺寸與模型限制；非官方授權 CAD |
 | `dist/geodata.mjs`, `map.mjs` | 地理座標、壓縮路線、OSM raster 模式、DTM 匯入、小地圖及事件/恐懼標記 |
 | `dist/controls.mjs` | 多路輸入 ownership、觸控釋放、mobile layout、render profiles |
 | `dist/collision-audio.mjs` | 依撞擊類型、速度、距離、視角選擇 audio cue、音量、pan |

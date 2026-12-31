@@ -3,6 +3,7 @@
 import {ROAD,roadCenter,clamp} from './engine.mjs';
 import {activeOutage,trafficLightAt} from './traffic-events.mjs';
 import {getVehicleMesh,getTankMesh,vehicleMats} from './vehicle-mesh.mjs';
+import {vehicleMeshKey} from './model-designs.mjs';
 import {terrainHeight,terrainRevision} from './geodata.mjs';
 const PI=Math.PI,TAU=PI*2,CHUNK=40,FAR=430;
 const norm=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l);};
@@ -307,7 +308,7 @@ export class WebGLWorld{
  delete(m){if(m){this.gl.deleteBuffer(m.buffer);this.gl.deleteVertexArray(m.vao);}}
  draw(m){if(!m?.count)return;const gl=this.gl;gl.bindVertexArray(m.vao);gl.drawArrays(gl.TRIANGLES,0,m.count);}
  getCar(v,detail){
-  const key=[v.kind,v.profile,v.width,v.length,v.height,v.variant,v.trim,v.emergency||'',detail].join(':');
+  const key=vehicleMeshKey(v,detail);
   if(this.vehicles.has(key))return this.vehicles.get(key);
   const mesh=v.kind==='tank'?getTankMesh(v):getVehicleMesh(v,detail),res={body:this.upload(meshVertices(mesh.faces)),turret:mesh.turret?this.upload(meshVertices(mesh.turret)):null};
   this.vehicles.set(key,res);

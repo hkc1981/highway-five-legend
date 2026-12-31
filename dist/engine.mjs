@@ -62,6 +62,7 @@ export function rng(seed){let n=seed>>>0;return()=>{n=(n*1664525+1013904223)>>>0
 export function createGame(scenario='holiday',vehicle='sedan',spec={}){
  const conf=SCENARIOS[scenario], baseCar=VEHICLES[vehicle], car={...baseCar,...branded(baseCar.profile||'sedan',spec.brandIndex??0,spec.colorIndex)},random=rng(conf.seed);
  if(car.kind==='bus')car.operator='葛瑪蘭客運';
+ if(car.kind==='car')car.eye=Math.max(1.04,car.height-.12);
  const cars=[];
  let id=0;
  for(let lane=0;lane<2;lane++){
