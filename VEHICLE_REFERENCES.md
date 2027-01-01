@@ -6,7 +6,7 @@
 |---|---|---|---|
 | Toyota Corolla Cross（2025 小改款） | 4.460 × 1.825 × 1.620 / 2.640 | 小改款護罩、輪拱與燈組 | [Toyota Taiwan](https://www.toyota.com.tw/showroom/COROLLA%20CROSS/fullsepc.aspx) |
 | Honda CR-V（2026 第六代小改款 e:HEV Prestige） | 4.690 × 1.865 × 1.680 / 2.700 | 長車頭、蜂巢格柵與高 C 柱尾燈 | [Honda Taiwan](https://www.honda-taiwan.com.tw/2026CR-V/) |
-| Mercedes-Benz C-Class（W206） | 4.751 × 1.820 × 1.438 / 2.865 | 長軸房車、盾形護罩、細長尾燈 | [Mercedes-Benz Taiwan](https://www.mercedes-benz.com.tw/passengercars/models/saloon/c-class/overview.html) |
+| Mercedes-Benz C-Class（W206 AMG C43） | 4.791 × 1.824 × 1.450 / 2.865 | 長軸房車、直瀑護罩、四出排氣 | [Mercedes-Benz Taiwan](https://www.mercedes-benz.com.tw/passengercars/models/saloon/c-class/overview.html) |
 | BMW 3 Series（G20 LCI） | 4.713 × 1.827 × 1.440 / 2.851 | 雙腎護罩、L 形燈、運動房車 | [BMW Taiwan 型錄](https://www.bmw.com.tw/content/dam/bmw/marketTW/bmw_com_tw/download/e-brochure/bmw-3-series-lci-g20-brochure.pdf.asset.1665716944847.pdf#page=28) |
 | Tesla Model 3（2024 Highland） | 4.720 × 1.850 × 1.440 / 2.875 | 低車頭、斜背、細長燈具及玻璃車頂 | [Tesla 尺寸](https://www.tesla.com/ownersmanual/model3/zh_tw/GUID-56562137-FC31-4110-A13C-9A9FC6657BF0.html) |
 | Mazda3 5D（BP） | 4.460 × 1.795 × 1.435 / 2.725 | 長鼻、寬 C 柱、環形尾燈 | [Mazda Taiwan 規格](https://www.mazda.com.tw/globalassets/cars/mazda3/pdf/MAZDA3_Spec_0727.pdf#page=1) |
@@ -51,3 +51,7 @@
 ### 大發 Delta 貨車（Alpha 1.9.6）
 - 使用者提供綠色農用貨車照片，與 [1970 第一代 Delta 1500](https://cs.daihatsu-club.net/gallery_detail.php?ddlb_model=44&id=538)、[第一代 Delta 2000 綠色車頭](https://www.webcg.net/articles/-/50552)、[1971 Delta 2000 可見外型](https://en.daihatsu-club.net/sub-model/daihatsu-delta-medium-duty-truck-i-u10-53) 造型相符；[Daihatsu 原廠歷史資料](https://www.daihatsu.com/company/history/products_1907.html) 確認 1970 年推出 Delta 1500/2000。未確認照片車型、完整年式、實際輪距及尺寸，故標示遊戲近似尺寸，不冒稱官方規格。
 - 原創獨立曲面、四圓燈、直柵、外凸長支架後視鏡、草綠色鈑金、農用紅字風格、三面開放式低貨斗及梯形底盤。沒有嵌入原照或縮減其他模型。貨車選單包含 Carry 和 Delta，NPC 也會出現 Delta。外觀由使用者驗收。
+
+### Mercedes-AMG C43 W206 專屬結構（Alpha 1.9.7）
+- 使用者提供白色直瀑式水箱護罩、黑色玻璃車頂、運動前保桿及多幅輪圈參考圖，選擇 W206 AMG C43 4MATIC 風格。[Mercedes-AMG 2023 原廠補充手冊](https://static.oneweb.mercedes-benz.com/css-oom-assets/en-sa/pdf/mercedes-amg-c-class-owners-manual-supplement-september-2023-1.pdf#page=56) 確認長寬軸距及高度，另參考 [C43 原廠英國型錄三視圖](https://autocatalogarchive.com/wp-content/uploads/2023/04/Mercedes-Clase-C-2023-UK.pdf#page=56) 的前懸 .835 m、後懸 1.091 m、輪距 1.593/1.604 m，以及 [2023 C43 車尾照片](https://www.planetcarsz.com/carros/mercedes-amg-c-43-sedan-2023) 四圓排氣管。車高因地區與輪胎配備不同，此版本採原廠手冊 1.450 m。
+- 獨立三廂長車頭、雙隆起引擎蓋、直柵護罩、分離 LED 投射燈，黑色全景頂、細長分體尾燈與實際四組圓形金屬排氣出口，20 吋風格交叉多幅輪圈。近距 12,113／遠距 3,051／Ultra 102,521 三角面；非原廠 CAD、未使用官方商標素材或照片貼圖。只修改 C-Class，玩家與 NPC 同模型；外觀由使用者驗收。

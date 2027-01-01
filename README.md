@@ -1,5 +1,5 @@
 # 雪隧傳說 / Xueshan Tunnel Legend
-Alpha 1.9.6 — an original playable browser driving experience, created independently of the reference game.
+Alpha 1.9.7 — an original playable browser driving experience, created independently of the reference game.
 
 ## Experience goal
 Experience familiar stop-and-go traffic on a condensed northbound Snow Mountain Tunnel journey, without encouraging risky driving.
@@ -152,3 +152,7 @@ Vehicle-body collisions use three original generated Foley samples (light bumper
 - The truck category now offers Suzuki Carry and Daihatsu Delta (大發). Delta is also included in every seeded traffic scenario. Independent cab-over body with four round sealed-beam lamps, vertical metal grille, rectangular upper signals, aged silver steel bumper, near-upright rubber-framed windscreen, long-stalk mirrors, green farm livery and painted 農-inspired marking, open drop-side cargo bed, leaf spring ladder frame and steel wheels. Multiple paint choices, default farm green.
 - User-provided photo and first-generation Delta 1500/2000 period references guide the appearance; exact trim and year unknown. Proportional game estimate 4.680 × 1.720 × 1.985 m, wheelbase 2.460 m, not official specifications. Older truck handling is game-balanced.
 - Normal 11,504 / distant 3,424 / ultra 99,488 triangles. Existing Carry remains unchanged; player and NPC share the new model. External appearance acceptance is deferred to the user.
+
+### Alpha 1.9.7 — dedicated Mercedes-AMG C43 W206
+- Rebuilt only the C-Class, choosing the AMG C43 4MATIC saloon styling matching the user's white reference image: independent long bonnet with twin power domes, sculpted three-box body, Panamericana-inspired vertical grille bars, separate LED projector assemblies and swept lower bumper air intakes, black panoramic glass roof, horizontal split tail lamps, subtle rear lip, diffuser and four individually modelled round exhaust outlets, multi-spoke 20-inch-style wheels. No official CAD, external asset, or exact logo artwork.
+- Original geometry uses the C43 overall measurements 4.791 × 1.824 × 1.450 m, 2.865 m wheelbase, representative front/rear tracks 1.593/1.604 m and 20-inch staggered tires. Normal 12,113 / distant 3,051 / ultra 102,521 triangles. Player and NPC use the same mesh; catalog retains C-Class identity, label now specifies AMG C43. Handling and other car designs unchanged; final visual acceptance remains with the player.

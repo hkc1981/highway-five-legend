@@ -91,6 +91,26 @@ for(const lod of [false,true]){
  const rear=mesh.faces.filter(f=>f.part==='crv-l-tail-lights'&&f.mat==='ledRed').flatMap(f=>f.v);
  assert(Math.max(...rear.map(p=>p[1]))>1.50&&Math.min(...rear.map(p=>p[1]))<1.10);
 }
+// User's reference shows W206 AMG C43 styling: original model-specific
+// long hood, vertical bars, separate LED projectors and four round outlets.
+const c43Game=createGame('holiday','sedan',{brandIndex:2}),c43=c43Game.car,c43Npc=TRAFFIC_MODELS.find(v=>v.brand==='MERCEDES');
+assert.deepEqual([c43.length,c43.width,c43.height,c43.wheelbase],[4.791,1.824,1.450,2.865]);
+assert.equal(c43Game.player.length,c43.length);assert.equal(c43Game.player.width,c43.width);
+for(const lod of [false,true]){
+ const mesh=getVehicleMesh(c43,lod);
+ assert.equal(mesh.construction,'c43-w206');
+ assert.equal(getVehicleMesh(c43Npc,lod),mesh);
+ assert(Math.abs(mesh.axles[1]-1.5605)<1e-8&&Math.abs(mesh.axles[0]+1.3045)<1e-8);
+ for(const part of ['c43-body-shell','c43-vertical-grille','c43-amg-front-apron','c43-led-headlights','c43-power-domes-and-trunk-seams','c43-panoramic-greenhouse','c43-split-tail-lamps','c43-diffuser-and-quad-exhausts','c43-cross-spoke-wheels'])assert(mesh.faces.some(f=>f.part===part),part);
+ assert(mesh.faces.filter(f=>f.part==='c43-vertical-grille'&&f.mat==='c43Chrome').length>=14);
+ assert(mesh.faces.some(f=>f.part==='c43-panoramic-greenhouse'&&f.mat==='glassRoof'));
+ const exhaust=mesh.faces.filter(f=>f.part==='c43-diffuser-and-quad-exhausts'&&f.mat==='exhaust');
+ assert(exhaust.length>=(lod?16:4));
+ assert(mesh.faces.some(f=>f.part==='c43-cross-spoke-wheels'&&f.mat==='rim'));
+}
+const c43Ultra=getVehicleMesh(c43,'ultra');
+assert(c43Ultra.triangleCount>=95000&&c43Ultra.triangleCount<=115000);
+console.log('Mercedes-AMG C43 W206: '+getVehicleMesh(c43,true).triangleCount+' near / '+getVehicleMesh(c43,false).triangleCount+' distant / '+c43Ultra.triangleCount+' ultra; player/NPC shared mesh PASS');
 // Model 3 Highland owns a true low EV front, fastback glazed roof and aero wheels.
 const model3=createGame('holiday','sedan',{brandIndex:4}).car;
 const tesla=designFor(model3);

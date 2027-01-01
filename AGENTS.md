@@ -4,7 +4,7 @@
 
 原創瀏覽器遊戲，以台灣國道五號、雪山隧道北返車流為靈感。重點是好玩、可信的交通行為、真實感、多樣性，以及手機也能順暢操作；不是複製其他遊戲，也不是駕訓或交通工程模擬器。
 
-- 當前版本：**Alpha 1.9.6**（2027-01-01，新增第一代大發 Delta 貨車）。
+- 當前版本：**Alpha 1.9.7**（2027-01-01，精修 Mercedes-AMG C43 W206）。
 - 線上遊戲：<https://highway-five-legend-kc.cuppedcarnation256.chatgpt.site/>
 - Alpha 1.5 原始碼基準：`8d8116eb815f6dc3ec129be83ad6ba313f5b6099`（原 Sites Git repo）；GitHub 移植後的 commit ID 可能不同。
 - 協作 Repo：<https://github.com/hkc1981/highway-five-legend>，主支 `main`。
@@ -42,6 +42,7 @@ python -m http.server 4173 --directory dist
 | `dist/catalog.mjs` | 品牌、車型、顏色、模型尺寸與物理外框 |
 | `dist/model-designs.mjs`, `dist/models/*.mjs`, `dist/precision-vehicle.mjs` | 十款獨立車身曲面控制點、玻璃輪廓、軸距、前後燈與護罩幾何；共用 tessellation 而非共用車殼；遠距、一般、選配超精細 LOD |
 | `dist/daihatsu-delta-mesh.mjs` | 第一代大發 Delta 獨立老式 cab-over、四圓燈直柵、鋼保桿、長桿鏡、開放貨斗、鋼輪與梯架；近距 11,504／遠距 3,424／Ultra 99,488。貨車系列可選、NPC 共用；尺寸為近似。 |
+| `dist/c43-mesh.mjs` | W206 AMG C43 專屬長車頭、直瀑格柵、運動前保桿、全景玻璃頂、四出圓形排氣及交叉多幅輪圈；近距 12,113／遠距 3,051／Ultra 102,521 面。玩家/NPC 同模型。 |
 | `dist/corolla-cross-mesh.mjs` | 2025 Corolla Cross 小改款獨立 SUV 曲面、同色蜂巢、黑色方圓輪拱、銀護板、水平尾燈、雙色輪圈；近距 11,766／遠距 2,994／Ultra 102,800 三角面。玩家、NPC、計程車共用車身。 |
 | `dist/model3-mesh.mjs` | 2024 Tesla Model 3 Highland 獨立低車頭、溜背玻璃頂、C 型尾燈、隱藏把手及 Photon 型輪圈；近距 11,302／遠距 2,814／Ultra 101,174 三角面。 |
 | `dist/crv-mesh.mjs` | 2026 Honda CR-V e:HEV Prestige 獨立 SUV 曲面、長車頭、細燈、六角護罩、D 柱 L 型燈組及三片側窗、黑色輪圈，近距約 1.15 萬三角面。 |
