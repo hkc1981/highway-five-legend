@@ -4,7 +4,7 @@ import {designFor,designKey,vehicleMeshKey,MODEL_DESIGNS} from '../dist/model-de
 import {getVehicleMesh,getTankMesh,vehicleMats} from '../dist/vehicle-mesh.mjs';
 import {meshVertices} from '../dist/webgl-world.mjs';
 import {rasterVehicle} from '../dist/vehicle-raster.mjs';
-import {createGame,VEHICLES,step} from '../dist/engine.mjs';
+import {createGame,VEHICLES,TRAFFIC_MODELS,step} from '../dist/engine.mjs';
 const signatures=new Set(),keys=new Set(),profiles={};
 assert.equal(PASSENGER_MODELS.length,7);assert.equal(Object.keys(MODEL_DESIGNS).length,9);
 for(let i=0;i<PASSENGER_MODELS.length;i++){
@@ -40,6 +40,26 @@ for(const key of ['minitruck','van']){
  assert.equal(g.player.length,d.length);assert.equal(g.player.width,d.width);
  assert(hi.faces.some(f=>f.mat===(key==='minitruck'?'bed':'rail')));
 }
+// Corolla Cross uses its own independent 2025 facelift shell, and the same
+// normal near-LOD mesh is used by traffic and the player. Taxi retains its sign.
+const crossGame=createGame('holiday','sedan',{brandIndex:0}),cross=crossGame.car,crossNpc=TRAFFIC_MODELS.find(v=>v.model==='COROLLA CROSS'&&v.profile==='suv'),crossTaxi=TRAFFIC_MODELS.find(v=>v.profile==='taxi');
+assert(crossNpc&&crossTaxi);
+assert.deepEqual([cross.length,cross.width,cross.height,cross.wheelbase],[4.460,1.825,1.620,2.640]);
+for(const lod of [false,true]){
+ const mesh=getVehicleMesh(cross,lod),taxi=getVehicleMesh(crossTaxi,lod);
+ assert.equal(mesh.construction,'corolla-cross-facelift');
+ assert.equal(getVehicleMesh(crossNpc,lod),mesh);
+ assert.equal(taxi.construction,mesh.construction);
+ assert(taxi.faces.some(f=>f.mat==='taxiSign')&&!mesh.faces.some(f=>f.mat==='taxiSign'));
+ assert(Math.abs(mesh.axles[1]-1.275)<1e-8&&Math.abs(mesh.axles[0]+1.365)<1e-8);
+ for(const part of ['cross-body-shell','cross-angular-wheel-arches','cross-painted-honeycomb','cross-bi-beam-headlights','cross-greenhouse','cross-windows','cross-horizontal-tail-lamps','cross-hatch-and-rear-bumper','cross-dual-tone-wheels'])assert(mesh.faces.some(f=>f.part===part),part);
+ assert(mesh.faces.filter(f=>f.part==='cross-painted-honeycomb'&&f.mat==='grille').length>25);
+ assert(mesh.faces.some(f=>f.part==='cross-angular-wheel-arches'&&f.mat==='crossClad'));
+ assert(mesh.faces.some(f=>f.part==='cross-dual-tone-wheels'&&f.mat==='rim')&&mesh.faces.some(f=>f.part==='cross-dual-tone-wheels'&&f.mat==='rimDark'));
+}
+const crossUltra=getVehicleMesh(cross,'ultra');
+assert(crossUltra.triangleCount>=95000&&crossUltra.triangleCount<=115000,crossUltra.triangleCount);
+console.log('Corolla Cross facelift: '+getVehicleMesh(cross,true).triangleCount+' near / '+getVehicleMesh(cross,false).triangleCount+' distant / '+crossUltra.triangleCount+' ultra; shared player/NPC and taxi sign PASS');
 // CR-V uses its own reconstructed SUV shell, not the generic loft. This
 // asserts integration/dimensions and named assemblies, not subjective appearance.
 const crv=createGame('holiday','sedan',{brandIndex:1}).car;

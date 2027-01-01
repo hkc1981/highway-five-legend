@@ -42,3 +42,7 @@
 ### Model 3 Highland 專屬結構（Alpha 1.9.4）
 - [Tesla Model 3 台灣原廠外觀](https://www.tesla.com/zh_TW/model3)、[原廠車身尺寸](https://www.tesla.com/ownersmanual/model3/zh_tw/GUID-56562137-FC31-4110-A13C-9A9FC6657BF0.html) 參考標準 Highland 後驅／Long Range 車身，非 Performance。4.720 × 1.850 × 1.440 m，軸距 2.875 m，輪距 1.584 m，前懸 .868 m，18 吋 235/45R18；後視鏡展開約 2.089 m。
 - `dist/model3-mesh.mjs` 使用獨立米制縱向控制點重建低車頭、曲面翼子板、斜背全景玻璃頂、細長 LED 頭燈、C 型尾燈、低進氣口、平貼把手、深色 Photon 型輪圈。原創曲面與細節近似，不含原廠 CAD、照片貼圖或商標圖檔。一般 11,302、遠距 2,814、Ultra 101,174 三角面；程式回歸測試與使用者外觀驗收分開。
+
+### Corolla Cross 小改款專屬結構（Alpha 1.9.5）
+- [Toyota Taiwan 完整規配](https://www.toyota.com.tw/showroom/COROLLA%20CROSS/fullsepc.aspx)、[2025 台灣原廠型錄](https://hotaicdn.azureedge.net/toyotaweb/CAR_2024100119015733244230.pdf)、[原廠車身尺寸示意](https://www.toyota.com.au/-/media/toyota/main-site/vehicle-hubs/corolla-cross/files/20250801_corolla_cross_spec_table_gtp009170.pdf)、[台灣小改款油電旗艦照片](https://autos.udn.com/autos/story/7828/8279905)、[車頭實車照](https://auto.ltn.com.tw/news/27230) 作為參考。車身 4.460 × 1.825 × 1.620 m，軸距 2.640 m，225/50R18；前後懸、輪距參考 [Toyota 歐洲原廠型錄](https://www.toyota.com.cy/content/dam/toyota/nmsc/cyprus/brochures/CorollaCross_Brochure_April2025.pdf#page=19) 的代表值。
+- `dist/corolla-cross-mesh.mjs` 獨立曲面及方圓輪拱，車身同色蜂巢漸層開孔、細長頭燈、下氣壩及銀色護板、側窗、橫向紅白尾燈、雙色切削輪圈。近距 11,766、遠距 2,994、Ultra 102,800 面。NPC 與玩家共用車身，黃色計程車保留車頂燈。原創近似建模，不使用原廠 CAD、照片貼圖或商標圖檔。

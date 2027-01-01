@@ -4,7 +4,7 @@
 
 原創瀏覽器遊戲，以台灣國道五號、雪山隧道北返車流為靈感。重點是好玩、可信的交通行為、真實感、多樣性，以及手機也能順暢操作；不是複製其他遊戲，也不是駕訓或交通工程模擬器。
 
-- 當前版本：**Alpha 1.9.4**（2027-01-01，新增 Model 3 Highland 專屬車身重建）。
+- 當前版本：**Alpha 1.9.5**（2027-01-01，新增 Corolla Cross 小改款專屬車身重建）。
 - 線上遊戲：<https://highway-five-legend-kc.cuppedcarnation256.chatgpt.site/>
 - Alpha 1.5 原始碼基準：`8d8116eb815f6dc3ec129be83ad6ba313f5b6099`（原 Sites Git repo）；GitHub 移植後的 commit ID 可能不同。
 - 協作 Repo：<https://github.com/hkc1981/highway-five-legend>，主支 `main`。
@@ -41,6 +41,7 @@ python -m http.server 4173 --directory dist
 | `dist/vehicle-mesh.mjs` | 程序建模、車燈、輪胎、玻璃、客運與可旋轉砲塔、LOD、車損形變 |
 | `dist/catalog.mjs` | 品牌、車型、顏色、模型尺寸與物理外框 |
 | `dist/model-designs.mjs`, `dist/models/*.mjs`, `dist/precision-vehicle.mjs` | 九款獨立車身曲面控制點、玻璃輪廓、軸距、前後燈與護罩幾何；共用 tessellation 而非共用車殼；遠距、一般、選配超精細 LOD |
+| `dist/corolla-cross-mesh.mjs` | 2025 Corolla Cross 小改款獨立 SUV 曲面、同色蜂巢、黑色方圓輪拱、銀護板、水平尾燈、雙色輪圈；近距 11,766／遠距 2,994／Ultra 102,800 三角面。玩家、NPC、計程車共用車身。 |
 | `dist/model3-mesh.mjs` | 2024 Tesla Model 3 Highland 獨立低車頭、溜背玻璃頂、C 型尾燈、隱藏把手及 Photon 型輪圈；近距 11,302／遠距 2,814／Ultra 101,174 三角面。 |
 | `dist/crv-mesh.mjs` | 2026 Honda CR-V e:HEV Prestige 獨立 SUV 曲面、長車頭、細燈、六角護罩、D 柱 L 型燈組及三片側窗、黑色輪圈，近距約 1.15 萬三角面。 |
 | `dist/swift-mesh.mjs` | 第四代 Swift 專屬曲面、前後燈組、貝殼引擎蓋、懸浮車頂、五幅雙色輪圈；低／高／Ultra 共 3,056／12,116／99,222 面；軟體深度渲染燈組可見性 regression。 |
@@ -68,6 +69,8 @@ python -m http.server 4173 --directory dist
 - 地理來源見 README：國道控制點近似資料、OSM contributors · ODbL（只在玩家選擇 OSM 模式時取 tile，非遊戲 geometry）、內政部 2024 DTM 20m（實際官方格網未附，玩家可匯入 TWD97 TM2 zone 121 ASCII / XYZ / JSON；僅地表，非隧道）。
 
 ## 4. 使用者明確要求（不要回退）
+
+車款採逐台精修，包含玩家車與所有 NPC；相同車款共用各 LOD，約一萬面即可，先對準原廠比例及辨識特徵。每台改好即上線，由使用者逐台做視覺驗收，不自行宣稱外觀已驗收。
 
 1. 車輛、道路、人與隧道要提高真實感；七品牌各一款乘用車（Corolla Cross、CR-V、C-Class、3 Series、Model 3、Mazda3 5D、Swift），另外保留小型商用車 Carry 與 Town Ace Van，多種顏色、保留客運（原創台灣客運風格塗裝）、M1A2T 外型參考戰車與救援車。模型與素材必須原創，不複製別的遊戲資產或精確商標美術。
 2. 前後車流持續供給，中央堵塞應同時擋住兩車道；NPC 會排隊、按喇叭、等待、下車抗議、走路避障並回車，發生事故後會有連鎖反應。
