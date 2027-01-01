@@ -20,8 +20,8 @@ function colour(mat,n,V,paint,materials,v,indoor,power){
   const shine=env*(fres+.035)+strip*39;
   return paint.map((x,i)=>clamp((x*baseFactor*diffuse+shine*[.97,1,1.05][i])*power*(indoor?.82:1),0,255));
  }
- if(mat==='glass'||mat==='glassRoof'||mat==='mirror'){
-  const mirror=mat==='mirror',glassBase=mat==='glassRoof'?14:24;
+ if(mat.startsWith('glass')||mat==='mirror'){
+  const mirror=mat==='mirror',glassBase=mat==='glassRoof'?14:mat==='glassSwift'?40:24;
   const light=(glassBase+(env*(mirror?.80:.27+fres*.64)+strip*30))*(indoor?.79:1);
   return [light*.82,light*.98,light*1.10].map(x=>clamp(x*power,0,255));
  }

@@ -145,7 +145,7 @@ function vehicleMaterial(name){
  if(name.startsWith('armor')||name.startsWith('track')||name.startsWith('hub')||name==='barrel')return mat(c,.45,.64,0,4);
  return mat(c,.06,.66);
 }
-const smoothGroup=n=>n.startsWith('paint')?'paint':n==='glass'||n==='glassRoof'?'glass':n==='rubber'||n==='tread'?'wheel':null;
+const smoothGroup=n=>n.startsWith('paint')?'paint':n.startsWith('glass')?'glass':n==='rubber'||n==='tread'?'wheel':null;
 export function meshVertices(faces){
  const shared=new Map(),b=new Builder(),key=(p,g)=>g+':'+p.map(v=>Math.round(v*10000)).join(',');
  for(const f of faces){if(f.normals)continue;const g=smoothGroup(f.mat);if(!g)continue;for(const p of f.v){const k=key(p,g);if(!shared.has(k))shared.set(k,[]);shared.get(k).push(f.n);}}

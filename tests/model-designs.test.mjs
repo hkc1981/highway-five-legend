@@ -40,6 +40,31 @@ for(const key of ['minitruck','van']){
  assert.equal(g.player.length,d.length);assert.equal(g.player.width,d.width);
  assert(hi.faces.some(f=>f.mat===(key==='minitruck'?'bed':'rail')));
 }
+// Swift regression: the previous generic loft produced tiny occluded lamps
+// and a roof-like glass box. Test actual visible light pixels, not just faces.
+const swift={...createGame('holiday','sedan',{brandIndex:6}).car,color:'#236ab7'};
+for(const lod of [false,true]){
+ const mesh=getVehicleMesh(swift,lod);
+ assert.equal(mesh.construction,'swift-clamshell');
+ assert(Math.abs(mesh.axles[1]-mesh.axles[0]-2.45)<1e-8);
+ const parts=name=>mesh.faces.filter(f=>f.part===name);
+ for(const name of ['body-shell','swift-headlamps','swift-grille','bonnet-seam','roof-and-pillars','swift-windscreen','side-glazing','hatch-window','swift-tail-lamps','swift-alloy-wheels','four-doors-and-detail'])assert(parts(name).length,name);
+ const lamps=parts('swift-headlamps').flatMap(f=>f.v);assert(Math.max(...lamps.map(p=>p[1]))-Math.min(...lamps.map(p=>p[1]))>.20);
+ assert(parts('roof-and-pillars').some(f=>f.mat==='paint'&&f.v.every(p=>p[1]>=1.419)));
+ assert(parts('roof-and-pillars').some(f=>f.mat==='pillar'));
+ assert(parts('side-glazing').some(f=>f.mat==='glassSwift'));
+ for(const t of [0,.66,Math.PI+.66]){
+  const s=130,c=Math.cos(t),si=Math.sin(t);
+  const r=rasterVehicle(mesh,swift,([x,y,z])=>[320+(-x*c+z*si)*s,220-y*s*.955+(x*si+z*c)*s*.3,(x*si+z*c)*.955+y*.3],vehicleMats,{view:[si*.955,.3,c*.955]});
+  assert(r);
+  let white=0,red=0;
+  for(let i=0;i<r.rgba.length;i+=4){const [a,b,c,d]=r.rgba.slice(i,i+4);if(d&&a>=235&&b>=245&&c>=250)white++;if(d&&a>=220&&b<80&&c<80)red++;}
+  assert(t<2?white>70:red>100,'Swift lamps must remain visible at '+t+' LOD '+lod);
+ }
+}
+const swiftUltra=getVehicleMesh(swift,'ultra');
+assert(swiftUltra.triangleCount>=95000&&swiftUltra.triangleCount<=115000,swiftUltra.triangleCount);
+console.log('Swift reconstructed: '+getVehicleMesh(swift,true).triangleCount+' near / '+getVehicleMesh(swift,false).triangleCount+' distant / '+swiftUltra.triangleCount+' ultra');
 // Carry is a vehicle-specific cab-over mesh, with a painted door under
 // the window, a separate low tray and mechanical connections to both axles.
 const carry=createGame('holiday','minitruck').car;

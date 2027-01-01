@@ -1,5 +1,5 @@
 # 雪隧傳說 / Xueshan Tunnel Legend
-Alpha 1.9.1 — an original playable browser driving experience, created independently of the reference game.
+Alpha 1.9.2 — an original playable browser driving experience, created independently of the reference game.
 
 ## Experience goal
 Experience familiar stop-and-go traffic on a condensed northbound Snow Mountain Tunnel journey, without encouraging risky driving.
@@ -130,3 +130,7 @@ Vehicle-body collisions use three original generated Foley samples (light bumper
 - Replaced the passenger-car-derived Carry loft with a dedicated original truck body, based on the Taiwan Suzuki dimensional drawing and front/side reference photos: painted cab with framed windscreen and doors, horizontal grille and separate rectangular lamp clusters, shaped wheel openings, steel wheels, ladder frame and axles, shallow pressed-metal 2.565 × 1.660 m tray, drop sides and rear lamps. The independent cab and tray use real geometry in the same renderer in-game and in the preview.
 - Normal/low/ultra counts: 13,156 / 3,972 / 100,036 triangles. The shape and structural details survive LOD changes; the former distorted glass-bubble cab is removed. Other vehicle models and gameplay mechanics are unchanged. The preview button now distinguishes selecting ultra from the actual active count.
 - Factory reference is public imagery, not licensed CAD, photogrammetry or scanned assets. Dimensions match the published overall measurements; body details are authored visual approximations.
+
+### Alpha 1.9.2 — dedicated fourth-generation Swift
+- Rebuilt Suzuki Swift as independent compound body and cabin surfaces using Taiwan 2024 reference: shorter rounded front, clamshell hood shut line, full swept projector lamps with L-shaped DRLs, dark rounded grille, floating-roof pillars, body-colour roof, sculpted door panels, wheel arches, rear combination lamps, and dual-tone alloy wheels. Original visual approximation, not official CAD or a licensed scan.
+- Published dimensions 3.860 × 1.735 × 1.480 m, 2.450 m wheelbase and 185/55R16 tires; current simulated physics and fleet retained. Dedicated mesh counts 12,116 near, 3,056 distant, 99,222 ultra triangles. Regression verifies front/rear lamp visibility in software rasterization, not only mesh existence.

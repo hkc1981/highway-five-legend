@@ -4,7 +4,7 @@
 
 原創瀏覽器遊戲，以台灣國道五號、雪山隧道北返車流為靈感。重點是好玩、可信的交通行為、真實感、多樣性，以及手機也能順暢操作；不是複製其他遊戲，也不是駕訓或交通工程模擬器。
 
-- 當前版本：**Alpha 1.9.1**（2026-12-31，七款乘用車、兩款小型商用車及 Carry 專屬車身重建）。
+- 當前版本：**Alpha 1.9.2**（2027-01-01，Carry 與第四代 Swift 專屬車身重建）。
 - 線上遊戲：<https://highway-five-legend-kc.cuppedcarnation256.chatgpt.site/>
 - Alpha 1.5 原始碼基準：`8d8116eb815f6dc3ec129be83ad6ba313f5b6099`（原 Sites Git repo）；GitHub 移植後的 commit ID 可能不同。
 - 協作 Repo：<https://github.com/hkc1981/highway-five-legend>，主支 `main`。
@@ -41,6 +41,7 @@ python -m http.server 4173 --directory dist
 | `dist/vehicle-mesh.mjs` | 程序建模、車燈、輪胎、玻璃、客運與可旋轉砲塔、LOD、車損形變 |
 | `dist/catalog.mjs` | 品牌、車型、顏色、模型尺寸與物理外框 |
 | `dist/model-designs.mjs`, `dist/models/*.mjs`, `dist/precision-vehicle.mjs` | 九款獨立車身曲面控制點、玻璃輪廓、軸距、前後燈與護罩幾何；共用 tessellation 而非共用車殼；遠距、一般、選配超精細 LOD |
+| `dist/swift-mesh.mjs` | 第四代 Swift 專屬曲面、前後燈組、貝殼引擎蓋、懸浮車頂、五幅雙色輪圈；低／高／Ultra 共 3,056／12,116／99,222 面；軟體深度渲染燈組可見性 regression。 |
 | `dist/carry-mesh.mjs` | Carry 專屬 cab-over 鈑金、車窗、輪拱、鋼輪、梯形底盤及開放貨台，不使用乘用車 loft；近距 13,156、遠距 3,972、Ultra 100,036 三角面。 |
 | `dist/vehicle-surface.mjs`, `dist/vehicle-raster.mjs` | 焊接法線、連續曲面著色、車輛深度緩衝，選車靜態預覽及有限近距 Canvas fallback |
 | `dist/vehicle-preview.mjs` | 選單按需渲染實際車頭／車側／車尾 3D 預覽；可選約十萬三角面 |

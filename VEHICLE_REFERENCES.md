@@ -29,3 +29,7 @@
 - 對照 [台灣 Suzuki 原廠規格及四視圖](https://www.taiwansuzuki.com.tw/uploads/car_list/169336257999.pdf)、[車頭照片](https://c.8891.com.tw/news/suzuki/carry/9758) 與 [側面照片](https://www.carstuff.com.tw/car-news/item/30240-49-9-suzuki-carry.html)，不將照片嵌入模型。
 - 原廠總尺寸 4.195 × 1.765 × 1.905m、軸距 2.205m、貨台 2.565 × 1.660m、165/80 R13 輪胎；遊戲前後輪位置依軸距，前懸與曲面細節為視覺近似。
 - `carry-mesh.mjs` 的原創橫截面、鈑金駕駛室、車窗框、貨台底盤及鋼圈取代原 Carry passenger-car loft。四向 raster 驗證及各部件/LOD regression；仍非高精度原廠 CAD。
+
+### Swift 專屬結構（Alpha 1.9.2）
+- [台灣 Suzuki 第四代 Swift 原廠型錄](https://www.taiwansuzuki.com.tw/uploads/car_list/172127387457.pdf)、[Suzuki Australia 側面車型](https://www.suzuki.com.au/vehicles/hatch/swift-hybrid/)、[台灣實車車頭與尾部照片](https://auto.ltn.com.tw/news/27534) 作為造型參考。型錄規格 3.860 × 1.735 × 1.480m、軸距 2.450m、前/後輪距 1.480/1.485m、185/55R16 輪胎。
+- `swift-mesh.mjs` 是獨立於乘用車 loft 的原創曲面建模，保留原選車、行駛碰撞與 LOD 機制，具備可辨識頭尾燈、圓角護罩、五幅雙色輪圈、車身鈑金、黑色柱與同色車頂。模型是根據可見照片手工建立，非官方 CAD 或掃描；表面和內裝細節仍屬近似。
