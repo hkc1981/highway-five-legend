@@ -1,5 +1,5 @@
 # 雪隧傳說 / Xueshan Tunnel Legend
-Alpha 1.9.3 — an original playable browser driving experience, created independently of the reference game.
+Alpha 1.9.4 — an original playable browser driving experience, created independently of the reference game.
 
 ## Experience goal
 Experience familiar stop-and-go traffic on a condensed northbound Snow Mountain Tunnel journey, without encouraging risky driving.
@@ -139,3 +139,7 @@ Vehicle-body collisions use three original generated Foley samples (light bumper
 ### Alpha 1.9.3 — dedicated Honda CR-V sixth-generation facelift
 - Replaced only the CR-V with an independent original shell and greenhouse referenced to the Taiwan 2026 e:HEV Prestige facelift. Long hood, slim projector/LED lamps with black six-sided honeycomb grille, painted hybrid bumper and wheel-arch extensions, three side window openings with bright trim, door-mounted mirrors, tall wraparound L-shaped rear lamps, roof spoiler and dark paired-spoke 19-inch-style alloy wheels. Official dimensions 4.690 × 1.865 × 1.680 m, wheelbase 2.700 m. Axle track, panel stations and trim detail are visual approximations; not manufacturer CAD.
 - Game/normal LOD ~11.5k triangles; distant ~3.1k. Optional Ultra remains compatible, but fidelity is governed by correct proportions and distinct parts, not polygon density. Visual acceptance belongs to the player; no browser visual approval claimed. Swift and all other vehicles unchanged.
+
+### Alpha 1.9.4 — dedicated Tesla Model 3 Highland
+- Replaced only Tesla Model 3 with an original independent low EV body, using official 2024+ standard RWD / Long Range proportions and exterior references: closed, rounded nose, swept slim headlamps, long panoramic glazed roof with painted arch rails, flush dark door handles, C-shaped rear lamps, low rear diffuser and 18-inch-style Photon aero wheels. Original hand-authored curves, not scanned or licensed CAD.
+- Overall 4.720 × 1.850 × 1.440 m; wheelbase 2.875 m, 1.584 m tracks, 235/45R18 tires. Mesh counts 11,302 near, 2,814 distant and 101,174 ultra triangles. Same mesh used by preview and game. Other vehicles retained; visual acceptance belongs to the user.

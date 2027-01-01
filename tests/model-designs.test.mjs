@@ -51,6 +51,23 @@ for(const lod of [false,true]){
  const rear=mesh.faces.filter(f=>f.part==='crv-l-tail-lights'&&f.mat==='ledRed').flatMap(f=>f.v);
  assert(Math.max(...rear.map(p=>p[1]))>1.50&&Math.min(...rear.map(p=>p[1]))<1.10);
 }
+// Model 3 Highland owns a true low EV front, fastback glazed roof and aero wheels.
+const model3=createGame('holiday','sedan',{brandIndex:4}).car;
+const tesla=designFor(model3);
+assert.deepEqual([tesla.length,tesla.width,tesla.height,tesla.wheelbase],[4.720,1.850,1.440,2.875]);
+for(const lod of [false,true]){
+ const mesh=getVehicleMesh(model3,lod);
+ assert.equal(mesh.construction,'model3-highland');
+ assert(Math.abs(mesh.axles[1]-1.492)<1e-8&&Math.abs(mesh.axles[0]+1.383)<1e-8);
+ for(const part of ['model3-body-shell','model3-closed-nose','model3-swept-headlamp','model3-glasshouse','model3-c-tail-lamps','model3-flush-door-panels','model3-photon-wheels'])assert(mesh.faces.some(f=>f.part===part),part);
+ const roof=mesh.faces.filter(f=>f.part==='model3-glasshouse');
+ assert(roof.some(f=>f.mat==='glassRoof')&&roof.some(f=>f.mat==='glassSwift')&&roof.some(f=>f.mat==='paint'));
+ assert(roof.some(f=>f.v.some(p=>p[1]>=1.435)));
+ assert(mesh.faces.filter(f=>f.part==='model3-closed-nose').every(f=>f.v.every(p=>p[1]<.44)));
+}
+const model3Ultra=getVehicleMesh(model3,'ultra');
+assert(model3Ultra.triangleCount>=95000&&model3Ultra.triangleCount<=115000,model3Ultra.triangleCount);
+console.log('Model 3 Highland: '+getVehicleMesh(model3,true).triangleCount+' near / '+getVehicleMesh(model3,false).triangleCount+' distant / '+model3Ultra.triangleCount+' ultra');
 // Swift regression: the previous generic loft produced tiny occluded lamps
 // and a roof-like glass box. Test actual visible light pixels, not just faces.
 const swift={...createGame('holiday','sedan',{brandIndex:6}).car,color:'#236ab7'};

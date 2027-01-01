@@ -8,7 +8,7 @@
 | Honda CR-V（2026 第六代小改款 e:HEV Prestige） | 4.690 × 1.865 × 1.680 / 2.700 | 長車頭、蜂巢格柵與高 C 柱尾燈 | [Honda Taiwan](https://www.honda-taiwan.com.tw/2026CR-V/) |
 | Mercedes-Benz C-Class（W206） | 4.751 × 1.820 × 1.438 / 2.865 | 長軸房車、盾形護罩、細長尾燈 | [Mercedes-Benz Taiwan](https://www.mercedes-benz.com.tw/passengercars/models/saloon/c-class/overview.html) |
 | BMW 3 Series（G20 LCI） | 4.713 × 1.827 × 1.440 / 2.851 | 雙腎護罩、L 形燈、運動房車 | [BMW Taiwan 型錄](https://www.bmw.com.tw/content/dam/bmw/marketTW/bmw_com_tw/download/e-brochure/bmw-3-series-lci-g20-brochure.pdf.asset.1665716944847.pdf#page=28) |
-| Tesla Model 3（2024 Highland） | 4.720 × 1.850 × 1.441 / 2.875 | 低車頭、斜背、細長燈具及玻璃車頂 | [Tesla 尺寸](https://www.tesla.com/ownersmanual/model3/zh_tw/GUID-56562137-FC31-4110-A13C-9A9FC6657BF0.html) |
+| Tesla Model 3（2024 Highland） | 4.720 × 1.850 × 1.440 / 2.875 | 低車頭、斜背、細長燈具及玻璃車頂 | [Tesla 尺寸](https://www.tesla.com/ownersmanual/model3/zh_tw/GUID-56562137-FC31-4110-A13C-9A9FC6657BF0.html) |
 | Mazda3 5D（BP） | 4.460 × 1.795 × 1.435 / 2.725 | 長鼻、寬 C 柱、環形尾燈 | [Mazda Taiwan 規格](https://www.mazda.com.tw/globalassets/cars/mazda3/pdf/MAZDA3_Spec_0727.pdf#page=1) |
 | Suzuki Swift（2024 四代） | 3.860 × 1.735 × 1.480 / 2.450 | 短軸掀背、短前後懸、L 型燈 | [Taiwan Suzuki 規格](https://www.taiwansuzuki.com.tw/uploads/car_list/172127387457.pdf#page=2) |
 | Suzuki Carry（小貨車） | 4.195 × 1.765 × 1.905 / 2.205 | 短單排座駕駛室、獨立三面開放貨台 | [Taiwan Suzuki 規格](https://www.taiwansuzuki.com.tw/uploads/car_list/169336257999.pdf#page=1) |
@@ -38,3 +38,7 @@
 ### CR-V 專屬結構（Alpha 1.9.3）
 - [Honda Taiwan 2026 CR-V 原廠車款](https://www.honda-taiwan.com.tw/2026CR-V/index.html)、[原廠型錄規格](https://www.honda-taiwan.com.tw/2026CR-V/file/Honda_CR-V_Catalogue.pdf#page=10)、[2026 台灣實車前側後視角](https://www.carstuff.com.tw/drive-test/item/42919-2026-honda-cr-v-e-hev.html)、[小改款介紹](https://c.8891.com.tw/news/honda/cr-v/21966) 作為造型參照；另以 [第六代三視圖](https://www.auto-online.com.tw/news/38258) 確認未改變的車身比例。原廠尺寸 4.690 × 1.865 × 1.680 m，軸距 2.700 m。
 - `crv-mesh.mjs` 為獨立原創 CR-V 曲面組件，與 Swift 共用引擎、材質與 LOD 基礎設施但不共用車殼。修正車頭比例、狹長 LED 頭燈、蜂巢格柵、側窗、輪拱、L 形 D 柱尾燈與黑色輪圈。未嵌入照片、無原廠 CAD；曲面、輪距和內裝為近似。約 1.15 萬面常態模型，視覺驗收由使用者進行。
+
+### Model 3 Highland 專屬結構（Alpha 1.9.4）
+- [Tesla Model 3 台灣原廠外觀](https://www.tesla.com/zh_TW/model3)、[原廠車身尺寸](https://www.tesla.com/ownersmanual/model3/zh_tw/GUID-56562137-FC31-4110-A13C-9A9FC6657BF0.html) 參考標準 Highland 後驅／Long Range 車身，非 Performance。4.720 × 1.850 × 1.440 m，軸距 2.875 m，輪距 1.584 m，前懸 .868 m，18 吋 235/45R18；後視鏡展開約 2.089 m。
+- `dist/model3-mesh.mjs` 使用獨立米制縱向控制點重建低車頭、曲面翼子板、斜背全景玻璃頂、細長 LED 頭燈、C 型尾燈、低進氣口、平貼把手、深色 Photon 型輪圈。原創曲面與細節近似，不含原廠 CAD、照片貼圖或商標圖檔。一般 11,302、遠距 2,814、Ultra 101,174 三角面；程式回歸測試與使用者外觀驗收分開。
