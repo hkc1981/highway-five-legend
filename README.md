@@ -1,5 +1,5 @@
 # 雪隧傳說 / Xueshan Tunnel Legend
-Alpha 1.9.2 — an original playable browser driving experience, created independently of the reference game.
+Alpha 1.9.3 — an original playable browser driving experience, created independently of the reference game.
 
 ## Experience goal
 Experience familiar stop-and-go traffic on a condensed northbound Snow Mountain Tunnel journey, without encouraging risky driving.
@@ -134,3 +134,8 @@ Vehicle-body collisions use three original generated Foley samples (light bumper
 ### Alpha 1.9.2 — dedicated fourth-generation Swift
 - Rebuilt Suzuki Swift as independent compound body and cabin surfaces using Taiwan 2024 reference: shorter rounded front, clamshell hood shut line, full swept projector lamps with L-shaped DRLs, dark rounded grille, floating-roof pillars, body-colour roof, sculpted door panels, wheel arches, rear combination lamps, and dual-tone alloy wheels. Original visual approximation, not official CAD or a licensed scan.
 - Published dimensions 3.860 × 1.735 × 1.480 m, 2.450 m wheelbase and 185/55R16 tires; current simulated physics and fleet retained. Dedicated mesh counts 12,116 near, 3,056 distant, 99,222 ultra triangles. Regression verifies front/rear lamp visibility in software rasterization, not only mesh existence.
+
+
+### Alpha 1.9.3 — dedicated Honda CR-V sixth-generation facelift
+- Replaced only the CR-V with an independent original shell and greenhouse referenced to the Taiwan 2026 e:HEV Prestige facelift. Long hood, slim projector/LED lamps with black six-sided honeycomb grille, painted hybrid bumper and wheel-arch extensions, three side window openings with bright trim, door-mounted mirrors, tall wraparound L-shaped rear lamps, roof spoiler and dark paired-spoke 19-inch-style alloy wheels. Official dimensions 4.690 × 1.865 × 1.680 m, wheelbase 2.700 m. Axle track, panel stations and trim detail are visual approximations; not manufacturer CAD.
+- Game/normal LOD ~11.5k triangles; distant ~3.1k. Optional Ultra remains compatible, but fidelity is governed by correct proportions and distinct parts, not polygon density. Visual acceptance belongs to the player; no browser visual approval claimed. Swift and all other vehicles unchanged.

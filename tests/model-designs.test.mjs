@@ -40,6 +40,17 @@ for(const key of ['minitruck','van']){
  assert.equal(g.player.length,d.length);assert.equal(g.player.width,d.width);
  assert(hi.faces.some(f=>f.mat===(key==='minitruck'?'bed':'rail')));
 }
+// CR-V uses its own reconstructed SUV shell, not the generic loft. This
+// asserts integration/dimensions and named assemblies, not subjective appearance.
+const crv=createGame('holiday','sedan',{brandIndex:1}).car;
+for(const lod of [false,true]){
+ const mesh=getVehicleMesh(crv,lod);
+ assert.equal(mesh.construction,'crv-long-hood');
+ assert(Math.abs(mesh.axles[1]-mesh.axles[0]-2.700)<1e-8);
+ for(const part of ['crv-body-shell','crv-greenhouse','crv-grille','crv-slim-headlights','crv-l-tail-lights','crv-side-windows','crv-black-alloy-wheels'])assert(mesh.faces.some(f=>f.part===part),part);
+ const rear=mesh.faces.filter(f=>f.part==='crv-l-tail-lights'&&f.mat==='ledRed').flatMap(f=>f.v);
+ assert(Math.max(...rear.map(p=>p[1]))>1.50&&Math.min(...rear.map(p=>p[1]))<1.10);
+}
 // Swift regression: the previous generic loft produced tiny occluded lamps
 // and a roof-like glass box. Test actual visible light pixels, not just faces.
 const swift={...createGame('holiday','sedan',{brandIndex:6}).car,color:'#236ab7'};

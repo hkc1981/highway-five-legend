@@ -4,7 +4,7 @@
 
 原創瀏覽器遊戲，以台灣國道五號、雪山隧道北返車流為靈感。重點是好玩、可信的交通行為、真實感、多樣性，以及手機也能順暢操作；不是複製其他遊戲，也不是駕訓或交通工程模擬器。
 
-- 當前版本：**Alpha 1.9.2**（2027-01-01，Carry 與第四代 Swift 專屬車身重建）。
+- 當前版本：**Alpha 1.9.3**（2027-01-01，新增第六代 CR-V 專屬車身重建）。
 - 線上遊戲：<https://highway-five-legend-kc.cuppedcarnation256.chatgpt.site/>
 - Alpha 1.5 原始碼基準：`8d8116eb815f6dc3ec129be83ad6ba313f5b6099`（原 Sites Git repo）；GitHub 移植後的 commit ID 可能不同。
 - 協作 Repo：<https://github.com/hkc1981/highway-five-legend>，主支 `main`。
@@ -41,6 +41,7 @@ python -m http.server 4173 --directory dist
 | `dist/vehicle-mesh.mjs` | 程序建模、車燈、輪胎、玻璃、客運與可旋轉砲塔、LOD、車損形變 |
 | `dist/catalog.mjs` | 品牌、車型、顏色、模型尺寸與物理外框 |
 | `dist/model-designs.mjs`, `dist/models/*.mjs`, `dist/precision-vehicle.mjs` | 九款獨立車身曲面控制點、玻璃輪廓、軸距、前後燈與護罩幾何；共用 tessellation 而非共用車殼；遠距、一般、選配超精細 LOD |
+| `dist/crv-mesh.mjs` | 2026 Honda CR-V e:HEV Prestige 獨立 SUV 曲面、長車頭、細燈、六角護罩、D 柱 L 型燈組及三片側窗、黑色輪圈，近距約 1.15 萬三角面。 |
 | `dist/swift-mesh.mjs` | 第四代 Swift 專屬曲面、前後燈組、貝殼引擎蓋、懸浮車頂、五幅雙色輪圈；低／高／Ultra 共 3,056／12,116／99,222 面；軟體深度渲染燈組可見性 regression。 |
 | `dist/carry-mesh.mjs` | Carry 專屬 cab-over 鈑金、車窗、輪拱、鋼輪、梯形底盤及開放貨台，不使用乘用車 loft；近距 13,156、遠距 3,972、Ultra 100,036 三角面。 |
 | `dist/vehicle-surface.mjs`, `dist/vehicle-raster.mjs` | 焊接法線、連續曲面著色、車輛深度緩衝，選車靜態預覽及有限近距 Canvas fallback |
@@ -118,4 +119,4 @@ Alpha 1.5 已部署基準：上述七組測試全部通過，且雲端瀏覽器 
 2. 選定最小且可驗證的修改範圍，提出可重現反例；完成修改、全套測試、試玩，更新 README 版本與本檔相關內容。
 3. 提交 source、tests 和新增素材。不要提交 token、憑證、使用者私人資料、暫存檔、調試截圖或大型原始素材。
 4. 以 GitHub repo 為外部協作端。GitHub push 不會自動更新原 Sites 網站；要發佈既有 Site，須有該 Site 權限，沿用原 .openai/hosting.json 與 audience，不另建 Site、不改 access policy。也可將 dist 放於其他靜態 host。
-5. 回報版本、commit SHA、已執行的測試、實際驗證和限制。確認遠端 refs/部署結果，不假稱已 push 或已 deploy。
+5. 回報版本、commit SHA、已執行的測試、實際驗證和限制。使用者希望逐車款獨立建模，將一般模型維持約一萬面，以原廠造型辨識度而不是面數衡量品質；使用者親自進行車款視覺驗收，不需 Agent 自行做瀏覽器多視角驗收。確認遠端 refs/部署結果，不假稱已 push 或已 deploy。

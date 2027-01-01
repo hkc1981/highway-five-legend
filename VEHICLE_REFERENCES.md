@@ -5,7 +5,7 @@
 | 車型 / 代表世代 | 遊戲 L × W × H / 軸距 (m) | 個別特徵 | 原廠參考 |
 |---|---|---|---|
 | Toyota Corolla Cross（2025 小改款） | 4.460 × 1.825 × 1.620 / 2.640 | 小改款護罩、輪拱與燈組 | [Toyota Taiwan](https://www.toyota.com.tw/showroom/COROLLA%20CROSS/fullsepc.aspx) |
-| Honda CR-V（2026 第六代） | 4.690 × 1.866 × 1.681 / 2.700 | 長車頭、蜂巢格柵與高 C 柱尾燈 | [Honda Taiwan](https://www.honda-taiwan.com.tw/2026CR-V/) |
+| Honda CR-V（2026 第六代小改款 e:HEV Prestige） | 4.690 × 1.865 × 1.680 / 2.700 | 長車頭、蜂巢格柵與高 C 柱尾燈 | [Honda Taiwan](https://www.honda-taiwan.com.tw/2026CR-V/) |
 | Mercedes-Benz C-Class（W206） | 4.751 × 1.820 × 1.438 / 2.865 | 長軸房車、盾形護罩、細長尾燈 | [Mercedes-Benz Taiwan](https://www.mercedes-benz.com.tw/passengercars/models/saloon/c-class/overview.html) |
 | BMW 3 Series（G20 LCI） | 4.713 × 1.827 × 1.440 / 2.851 | 雙腎護罩、L 形燈、運動房車 | [BMW Taiwan 型錄](https://www.bmw.com.tw/content/dam/bmw/marketTW/bmw_com_tw/download/e-brochure/bmw-3-series-lci-g20-brochure.pdf.asset.1665716944847.pdf#page=28) |
 | Tesla Model 3（2024 Highland） | 4.720 × 1.850 × 1.441 / 2.875 | 低車頭、斜背、細長燈具及玻璃車頂 | [Tesla 尺寸](https://www.tesla.com/ownersmanual/model3/zh_tw/GUID-56562137-FC31-4110-A13C-9A9FC6657BF0.html) |
@@ -33,3 +33,8 @@
 ### Swift 專屬結構（Alpha 1.9.2）
 - [台灣 Suzuki 第四代 Swift 原廠型錄](https://www.taiwansuzuki.com.tw/uploads/car_list/172127387457.pdf)、[Suzuki Australia 側面車型](https://www.suzuki.com.au/vehicles/hatch/swift-hybrid/)、[台灣實車車頭與尾部照片](https://auto.ltn.com.tw/news/27534) 作為造型參考。型錄規格 3.860 × 1.735 × 1.480m、軸距 2.450m、前/後輪距 1.480/1.485m、185/55R16 輪胎。
 - `swift-mesh.mjs` 是獨立於乘用車 loft 的原創曲面建模，保留原選車、行駛碰撞與 LOD 機制，具備可辨識頭尾燈、圓角護罩、五幅雙色輪圈、車身鈑金、黑色柱與同色車頂。模型是根據可見照片手工建立，非官方 CAD 或掃描；表面和內裝細節仍屬近似。
+
+
+### CR-V 專屬結構（Alpha 1.9.3）
+- [Honda Taiwan 2026 CR-V 原廠車款](https://www.honda-taiwan.com.tw/2026CR-V/index.html)、[原廠型錄規格](https://www.honda-taiwan.com.tw/2026CR-V/file/Honda_CR-V_Catalogue.pdf#page=10)、[2026 台灣實車前側後視角](https://www.carstuff.com.tw/drive-test/item/42919-2026-honda-cr-v-e-hev.html)、[小改款介紹](https://c.8891.com.tw/news/honda/cr-v/21966) 作為造型參照；另以 [第六代三視圖](https://www.auto-online.com.tw/news/38258) 確認未改變的車身比例。原廠尺寸 4.690 × 1.865 × 1.680 m，軸距 2.700 m。
+- `crv-mesh.mjs` 為獨立原創 CR-V 曲面組件，與 Swift 共用引擎、材質與 LOD 基礎設施但不共用車殼。修正車頭比例、狹長 LED 頭燈、蜂巢格柵、側窗、輪拱、L 形 D 柱尾燈與黑色輪圈。未嵌入照片、無原廠 CAD；曲面、輪距和內裝為近似。約 1.15 萬面常態模型，視覺驗收由使用者進行。
