@@ -70,12 +70,12 @@ const {switchGear,nearestBehind,TRAFFIC_MODELS}=await import('../dist/engine.mjs
 g=createGame('night');g.phase='running';g.streaming=false;g.cars=[];g.player.s=30;g.player.acc=true;assert(switchGear(g));assert.equal(g.player.gear,'R');assert.equal(g.player.acc,false);advance(g,3,{gas:true});assert(g.player.s<25&&g.player.v<=4.2&&g.player.reverseDistance>5);assert(!switchGear(g));advance(g,1.5,{brake:true});assert(g.player.v<.45);assert(switchGear(g));assert.equal(g.player.gear,'D');advance(g,4,{gas:true});assert(g.player.s>25);
 g=createGame('night');g.phase='running';g.player.s=700;g.player.x=LANES[0];g.streaming=false;g.cars=[{...target(51,690,LANES[0]),desired:.01,v:0}];assert(switchGear(g));assert(nearestBehind(g).gap>0);advance(g,5,{gas:true});assert(g.player.s>=g.cars[0].s+(g.cars[0].length+g.player.length)/2);assert(g.player.collisions>0);assert(g.player.v<.7);assert(g.honks>=1);
 g=createGame('night');g.phase='running';g.streaming=false;g.cars=[];assert(switchGear(g));advance(g,40,{gas:true});assert.equal(g.player.s,ROAD.reverseBoundary);assert.equal(g.player.v,0);assert(mapModel(g,'near').start<=g.player.s);
-const diversity=createGame('holiday');assert(new Set(diversity.cars.map(c=>c.profile)).size>=6);assert(new Set(diversity.cars.map(c=>c.driverStyle)).size===8);assert(TRAFFIC_MODELS.length===13);
+const diversity=createGame('holiday');assert(new Set(diversity.cars.map(c=>c.profile)).size>=6);assert(new Set(diversity.cars.map(c=>c.driverStyle)).size===8);assert(TRAFFIC_MODELS.length===14);
 console.log('Reverse gear, stopped-only shift, rear collision, road boundary, minimap and traffic diversity verified.');
 const {BRAND_CATALOG,COLORS,branded}=await import('../dist/catalog.mjs');
 const {getVehicleMesh}=await import('../dist/vehicle-mesh.mjs');
 const brandedGame=createGame('night','sedan',{brandIndex:4,colorIndex:6});assert.equal(brandedGame.car.brand,'TESLA');assert.equal(brandedGame.car.model,'MODEL 3');assert.equal(brandedGame.car.color,COLORS[6][1]);
-assert.equal(new Set(diversity.cars.filter(c=>c.brand).map(c=>c.brand)).size,7);assert.equal(new Set(diversity.cars.filter(c=>c.brand).map(c=>c.model)).size,9);assert(new Set(diversity.cars.map(c=>c.color)).size>=9);
+assert.equal(new Set(diversity.cars.filter(c=>c.brand).map(c=>c.brand)).size,8);assert.equal(new Set(diversity.cars.filter(c=>c.brand).map(c=>c.model)).size,10);assert(new Set(diversity.cars.map(c=>c.color)).size>=9);
 for(const model of TRAFFIC_MODELS){
  const item=model.kind==='car'&&model.brand?model:{...model,...branded(model.profile,2)},hi=getVehicleMesh(item,true),lo=getVehicleMesh(item,false);assert(hi.faces.length>lo.faces.length*1.3);assert(hi.faces.every(f=>f.v.every(p=>p.every(Number.isFinite))));assert.equal(hi,getVehicleMesh(item,true));
 }

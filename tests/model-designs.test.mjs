@@ -6,7 +6,7 @@ import {meshVertices} from '../dist/webgl-world.mjs';
 import {rasterVehicle} from '../dist/vehicle-raster.mjs';
 import {createGame,VEHICLES,TRAFFIC_MODELS,step} from '../dist/engine.mjs';
 const signatures=new Set(),keys=new Set(),profiles={};
-assert.equal(PASSENGER_MODELS.length,7);assert.equal(Object.keys(MODEL_DESIGNS).length,9);
+assert.equal(PASSENGER_MODELS.length,7);assert.equal(Object.keys(MODEL_DESIGNS).length,10);
 for(let i=0;i<PASSENGER_MODELS.length;i++){
  const g=createGame('holiday','sedan',{brandIndex:i}),v=g.car,d=designFor(v);assert(d);
  profiles[v.profile]=(profiles[v.profile]||0)+1;assert.equal(v.length,d.length);assert.equal(v.width,d.width);assert.equal(v.height,d.height);assert.equal(v.wheelbase,d.wheelbase);
@@ -40,6 +40,26 @@ for(const key of ['minitruck','van']){
  assert.equal(g.player.length,d.length);assert.equal(g.player.width,d.width);
  assert(hi.faces.some(f=>f.mat===(key==='minitruck'?'bed':'rail')));
 }
+// Vintage Delta is an additional independent truck, not a recoloured Carry.
+const deltaGame=createGame('holiday','minitruck',{brandIndex:1}),delta=deltaGame.car,deltaNpc=TRAFFIC_MODELS.find(v=>v.brand==='DAIHATSU');
+assert(deltaNpc&&delta.brand==='DAIHATSU'&&delta.model==='DELTA');
+assert.equal(deltaGame.player.length,delta.length);assert.equal(deltaGame.player.width,delta.width);
+assert.equal(delta.color,'#78995e');
+for(const lod of [false,true]){
+ const mesh=getVehicleMesh(delta,lod);
+ assert.equal(mesh.construction,'delta-vintage-flatbed');
+ assert.equal(getVehicleMesh(deltaNpc,lod),mesh);
+ assert(Math.abs(mesh.axles[1]-mesh.axles[0]-2.46)<1e-8);
+ for(const part of ['delta-cab-shell','delta-windshield','delta-cab-doors','delta-long-stalk-mirrors','delta-four-round-headlights','delta-steel-bumper','delta-ladder-frame','delta-heavy-steel-wheels','delta-open-flatbed','delta-tailgate-and-rear-lamps'])assert(mesh.faces.some(f=>f.part===part),part);
+ assert.equal(mesh.faces.filter(f=>f.part==='delta-four-round-headlights'&&f.mat==='head').length,8);
+ assert(mesh.faces.some(f=>f.part==='delta-steel-bumper'&&f.mat==='deltaFarmRed'));
+ assert(mesh.faces.some(f=>f.part==='delta-open-flatbed'&&f.mat==='bed'));
+ assert(mesh.faces.every(f=>f.v.every(p=>p.every(Number.isFinite))));
+}
+const deltaHigh=getVehicleMesh(delta,true),deltaLow=getVehicleMesh(delta,false),deltaUltra=getVehicleMesh(delta,'ultra');
+assert(deltaHigh.triangleCount>10000&&deltaHigh.triangleCount<14000&&deltaLow.triangleCount<deltaHigh.triangleCount*.4);
+assert(deltaUltra.triangleCount>=95000&&deltaUltra.triangleCount<=115000);
+console.log('Vintage Daihatsu Delta: '+deltaHigh.triangleCount+' near / '+deltaLow.triangleCount+' distant / '+deltaUltra.triangleCount+' ultra; player/NPC shared mesh PASS');
 // Corolla Cross uses its own independent 2025 facelift shell, and the same
 // normal near-LOD mesh is used by traffic and the player. Taxi retains its sign.
 const crossGame=createGame('holiday','sedan',{brandIndex:0}),cross=crossGame.car,crossNpc=TRAFFIC_MODELS.find(v=>v.model==='COROLLA CROSS'&&v.profile==='suv'),crossTaxi=TRAFFIC_MODELS.find(v=>v.profile==='taxi');

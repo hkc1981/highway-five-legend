@@ -8,7 +8,8 @@ import mazda3 from './models/mazda3-5d.mjs';
 import swift from './models/swift.mjs';
 import van from './models/town-ace-van.mjs';
 import carry from './models/carry.mjs';
-export const MODEL_DESIGNS=Object.freeze(Object.fromEntries([cross,crv,cClass,series3,model3,mazda3,swift,carry,van].map(d=>[d.brand+' '+d.model,Object.freeze({profile:'suv',...d})])));
+import delta from './models/daihatsu-delta.mjs';
+export const MODEL_DESIGNS=Object.freeze(Object.fromEntries([cross,crv,cClass,series3,model3,mazda3,swift,carry,delta,van].map(d=>[d.brand+' '+d.model,Object.freeze({profile:'suv',...d})])));
 export function designKey(v){return (v.brand||'')+' '+(v.model||'');}
 export function designFor(v){return MODEL_DESIGNS[designKey(v)]||null;}
 export function vehicleMeshKey(v,detail){return [designKey(v),v.profile||'sedan',v.kind,v.width,v.height,v.length,v.trim||0,v.emergency||'',detail].join(':');}

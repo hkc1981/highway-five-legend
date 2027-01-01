@@ -4,7 +4,7 @@
 
 原創瀏覽器遊戲，以台灣國道五號、雪山隧道北返車流為靈感。重點是好玩、可信的交通行為、真實感、多樣性，以及手機也能順暢操作；不是複製其他遊戲，也不是駕訓或交通工程模擬器。
 
-- 當前版本：**Alpha 1.9.5**（2027-01-01，新增 Corolla Cross 小改款專屬車身重建）。
+- 當前版本：**Alpha 1.9.6**（2027-01-01，新增第一代大發 Delta 貨車）。
 - 線上遊戲：<https://highway-five-legend-kc.cuppedcarnation256.chatgpt.site/>
 - Alpha 1.5 原始碼基準：`8d8116eb815f6dc3ec129be83ad6ba313f5b6099`（原 Sites Git repo）；GitHub 移植後的 commit ID 可能不同。
 - 協作 Repo：<https://github.com/hkc1981/highway-five-legend>，主支 `main`。
@@ -40,7 +40,8 @@ python -m http.server 4173 --directory dist
 | `dist/road-scene.mjs` | 一般 Canvas 路景、山景、植被、隧道細節與程序材質 |
 | `dist/vehicle-mesh.mjs` | 程序建模、車燈、輪胎、玻璃、客運與可旋轉砲塔、LOD、車損形變 |
 | `dist/catalog.mjs` | 品牌、車型、顏色、模型尺寸與物理外框 |
-| `dist/model-designs.mjs`, `dist/models/*.mjs`, `dist/precision-vehicle.mjs` | 九款獨立車身曲面控制點、玻璃輪廓、軸距、前後燈與護罩幾何；共用 tessellation 而非共用車殼；遠距、一般、選配超精細 LOD |
+| `dist/model-designs.mjs`, `dist/models/*.mjs`, `dist/precision-vehicle.mjs` | 十款獨立車身曲面控制點、玻璃輪廓、軸距、前後燈與護罩幾何；共用 tessellation 而非共用車殼；遠距、一般、選配超精細 LOD |
+| `dist/daihatsu-delta-mesh.mjs` | 第一代大發 Delta 獨立老式 cab-over、四圓燈直柵、鋼保桿、長桿鏡、開放貨斗、鋼輪與梯架；近距 11,504／遠距 3,424／Ultra 99,488。貨車系列可選、NPC 共用；尺寸為近似。 |
 | `dist/corolla-cross-mesh.mjs` | 2025 Corolla Cross 小改款獨立 SUV 曲面、同色蜂巢、黑色方圓輪拱、銀護板、水平尾燈、雙色輪圈；近距 11,766／遠距 2,994／Ultra 102,800 三角面。玩家、NPC、計程車共用車身。 |
 | `dist/model3-mesh.mjs` | 2024 Tesla Model 3 Highland 獨立低車頭、溜背玻璃頂、C 型尾燈、隱藏把手及 Photon 型輪圈；近距 11,302／遠距 2,814／Ultra 101,174 三角面。 |
 | `dist/crv-mesh.mjs` | 2026 Honda CR-V e:HEV Prestige 獨立 SUV 曲面、長車頭、細燈、六角護罩、D 柱 L 型燈組及三片側窗、黑色輪圈，近距約 1.15 萬三角面。 |
@@ -72,12 +73,12 @@ python -m http.server 4173 --directory dist
 
 車款採逐台精修，包含玩家車與所有 NPC；相同車款共用各 LOD，約一萬面即可，先對準原廠比例及辨識特徵。每台改好即上線，由使用者逐台做視覺驗收，不自行宣稱外觀已驗收。
 
-1. 車輛、道路、人與隧道要提高真實感；七品牌各一款乘用車（Corolla Cross、CR-V、C-Class、3 Series、Model 3、Mazda3 5D、Swift），另外保留小型商用車 Carry 與 Town Ace Van，多種顏色、保留客運（原創台灣客運風格塗裝）、M1A2T 外型參考戰車與救援車。模型與素材必須原創，不複製別的遊戲資產或精確商標美術。
+1. 車輛、道路、人與隧道要提高真實感；七品牌各一款乘用車（Corolla Cross、CR-V、C-Class、3 Series、Model 3、Mazda3 5D、Swift），另外保留小型商用車 Carry、大發 Delta 與 Town Ace Van，多種顏色、保留客運（原創台灣客運風格塗裝）、M1A2T 外型參考戰車與救援車。模型與素材必須原創，不複製別的遊戲資產或精確商標美術。
 2. 前後車流持續供給，中央堵塞應同時擋住兩車道；NPC 會排隊、按喇叭、等待、下車抗議、走路避障並回車，發生事故後會有連鎖反應。
 3. M1A2T 外型參考戰車，遊戲內虛構尺寸與動作參數，360° 獨立砲塔與連動視角、直線砲彈、低沉音效、爆炸後碎片火煙與殘骸、恐懼行為。撞擊有速度相關車損及歪轉/翻滾/飛起，不使用左右平移假轉向。
 4. 手機友善：油門旁為倒退/煞停，反向踏板先減速至零再換檔；同時按兩踏板只煞車。獨立多指輸入、轉向/砲塔/發射可並行，不遮住核心場景。Alpha 1.6 手機隱藏手動 D/R，方向狀態及踏板提示隨物理更新；踩踏板時按實際行進方向自動切換相機（砲塔主動旋轉可暫時獨立瞄準）。
 5. 保持 2.6km 短局、前後視角、倒車、小地圖（附近/全路線/OSM）、音效可開關、道路與實線細節。若加全長約13km，應做可選模式而不是取消短局。
-6. 事件模式可選 classic/dynamic/dense。影響遊戲性而非只有隨機動畫。任何新功能都要保持已有操作與七款乘用車、兩款小型商用車、客運及戰車可用。
+6. 事件模式可選 classic/dynamic/dense。影響遊戲性而非只有隨機動畫。任何新功能都要保持已有操作與七款乘用車、三款小型商用車、客運及戰車可用。
 
 ### 操作
 
@@ -96,8 +97,8 @@ git diff --check
 | --- | --- |
 | directional-pedals.test.mjs | 觸控方向轉換、煞停後換檔、ACC、雙踏板 |
 | engine.test.mjs | 三場景 × 五類可駕車種、IDM、堵塞、碰撞、倒車、砲彈、車型、音效 |
-| featured-vehicles.test.mjs | 七款乘用車、兩款小型商用車、坦克與客運可選、可玩與 NPC 出現 |
-| model-designs.test.mjs | 九款個別曲面、燈具及車輪細節、近遠距 mesh/LOD、物理尺寸及快取 |
+| featured-vehicles.test.mjs | 七款乘用車、三款小型商用車、坦克與客運可選、可玩與 NPC 出現 |
+| model-designs.test.mjs | 十款個別曲面、燈具及車輪細節、近遠距 mesh/LOD、物理尺寸及快取 |
 | geodata.test.mjs | 路線與 TWD97、DTM、WebGL 幾何 |
 | mobile.test.mjs | Multitouch ownership、 release、viewport、render profiles |
 | traffic-events.test.mjs | 六類動態事件、連環撞擊、救援、失效與 classic 模式 |

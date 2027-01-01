@@ -12,6 +12,7 @@
 | Mazda3 5D（BP） | 4.460 × 1.795 × 1.435 / 2.725 | 長鼻、寬 C 柱、環形尾燈 | [Mazda Taiwan 規格](https://www.mazda.com.tw/globalassets/cars/mazda3/pdf/MAZDA3_Spec_0727.pdf#page=1) |
 | Suzuki Swift（2024 四代） | 3.860 × 1.735 × 1.480 / 2.450 | 短軸掀背、短前後懸、L 型燈 | [Taiwan Suzuki 規格](https://www.taiwansuzuki.com.tw/uploads/car_list/172127387457.pdf#page=2) |
 | Suzuki Carry（小貨車） | 4.195 × 1.765 × 1.905 / 2.205 | 短單排座駕駛室、獨立三面開放貨台 | [Taiwan Suzuki 規格](https://www.taiwansuzuki.com.tw/uploads/car_list/169336257999.pdf#page=1) |
+| Daihatsu Delta（第一代大發農用貨車風格） | 4.680 × 1.720 × 1.985 / 2.460（遊戲估值） | 四圓燈、直柵、金屬保桿、開放貨斗 | 使用者提供照片及 [Daihatsu 歷史](https://www.daihatsu.com/company/history/products_1907.html) |
 | Toyota Town Ace Van（箱型車） | 4.045 × 1.665 × 1.930 / 2.650 | 高屋頂、滑門、貨艙鈑金 | [Toyota Taiwan 規格](https://www.toyota.com.tw/showroom/TOWNACEVAN/fullsepc.aspx) |
 
 ## 建模與驗證
@@ -46,3 +47,7 @@
 ### Corolla Cross 小改款專屬結構（Alpha 1.9.5）
 - [Toyota Taiwan 完整規配](https://www.toyota.com.tw/showroom/COROLLA%20CROSS/fullsepc.aspx)、[2025 台灣原廠型錄](https://hotaicdn.azureedge.net/toyotaweb/CAR_2024100119015733244230.pdf)、[原廠車身尺寸示意](https://www.toyota.com.au/-/media/toyota/main-site/vehicle-hubs/corolla-cross/files/20250801_corolla_cross_spec_table_gtp009170.pdf)、[台灣小改款油電旗艦照片](https://autos.udn.com/autos/story/7828/8279905)、[車頭實車照](https://auto.ltn.com.tw/news/27230) 作為參考。車身 4.460 × 1.825 × 1.620 m，軸距 2.640 m，225/50R18；前後懸、輪距參考 [Toyota 歐洲原廠型錄](https://www.toyota.com.cy/content/dam/toyota/nmsc/cyprus/brochures/CorollaCross_Brochure_April2025.pdf#page=19) 的代表值。
 - `dist/corolla-cross-mesh.mjs` 獨立曲面及方圓輪拱，車身同色蜂巢漸層開孔、細長頭燈、下氣壩及銀色護板、側窗、橫向紅白尾燈、雙色切削輪圈。近距 11,766、遠距 2,994、Ultra 102,800 面。NPC 與玩家共用車身，黃色計程車保留車頂燈。原創近似建模，不使用原廠 CAD、照片貼圖或商標圖檔。
+
+### 大發 Delta 貨車（Alpha 1.9.6）
+- 使用者提供綠色農用貨車照片，與 [1970 第一代 Delta 1500](https://cs.daihatsu-club.net/gallery_detail.php?ddlb_model=44&id=538)、[第一代 Delta 2000 綠色車頭](https://www.webcg.net/articles/-/50552)、[1971 Delta 2000 可見外型](https://en.daihatsu-club.net/sub-model/daihatsu-delta-medium-duty-truck-i-u10-53) 造型相符；[Daihatsu 原廠歷史資料](https://www.daihatsu.com/company/history/products_1907.html) 確認 1970 年推出 Delta 1500/2000。未確認照片車型、完整年式、實際輪距及尺寸，故標示遊戲近似尺寸，不冒稱官方規格。
+- 原創獨立曲面、四圓燈、直柵、外凸長支架後視鏡、草綠色鈑金、農用紅字風格、三面開放式低貨斗及梯形底盤。沒有嵌入原照或縮減其他模型。貨車選單包含 Carry 和 Delta，NPC 也會出現 Delta。外觀由使用者驗收。

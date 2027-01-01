@@ -1,5 +1,5 @@
 # 雪隧傳說 / Xueshan Tunnel Legend
-Alpha 1.9.5 — an original playable browser driving experience, created independently of the reference game.
+Alpha 1.9.6 — an original playable browser driving experience, created independently of the reference game.
 
 ## Experience goal
 Experience familiar stop-and-go traffic on a condensed northbound Snow Mountain Tunnel journey, without encouraging risky driving.
@@ -147,3 +147,8 @@ Vehicle-body collisions use three original generated Foley samples (light bumper
 ### Alpha 1.9.5 — dedicated Toyota Corolla Cross facelift
 - Rebuilt the 2025 Taiwan Hybrid flagship-inspired Corolla Cross as its own compact SUV surfaces: body-colour fading honeycomb apertures, narrow connecting dark bar and swept Bi-Beam lamps, lower trapezoidal intake and silver skid plates, rounded-square black wheel arches, black rocker cladding, pointed rear quarter glass, hatch spoiler, horizontal red/clear tail lamps and machined dual-tone 18-inch-style alloy wheels. Public factory references, not licensed CAD.
 - Overall 4.460 × 1.825 × 1.620 m, 2.640 m wheelbase; representative .955 m front and .865 m rear overhangs, 225/50R18 tires. Model counts 11,766 near, 2,994 distant, 102,800 ultra. Same surface and dimensions used by player, NPC and yellow taxi, with taxi roof sign preserved. All other models and controls unchanged; visual acceptance remains with the player.
+
+### Alpha 1.9.6 — vintage Daihatsu Delta truck series
+- The truck category now offers Suzuki Carry and Daihatsu Delta (大發). Delta is also included in every seeded traffic scenario. Independent cab-over body with four round sealed-beam lamps, vertical metal grille, rectangular upper signals, aged silver steel bumper, near-upright rubber-framed windscreen, long-stalk mirrors, green farm livery and painted 農-inspired marking, open drop-side cargo bed, leaf spring ladder frame and steel wheels. Multiple paint choices, default farm green.
+- User-provided photo and first-generation Delta 1500/2000 period references guide the appearance; exact trim and year unknown. Proportional game estimate 4.680 × 1.720 × 1.985 m, wheelbase 2.460 m, not official specifications. Older truck handling is game-balanced.
+- Normal 11,504 / distant 3,424 / ultra 99,488 triangles. Existing Carry remains unchanged; player and NPC share the new model. External appearance acceptance is deferred to the user.
